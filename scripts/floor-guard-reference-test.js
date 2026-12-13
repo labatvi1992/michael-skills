@@ -2,7 +2,7 @@
 
 'use strict';
 
-// Contract test for skills/constraint-driven-development/references/floor-guard.md.
+// Contract test for skills/engineering-constraint-driven-development/references/engineering-floor-guard.md.
 // The fenced `js` block is extracted unchanged and run, with real git, against small
 // fixtures: each is a fresh repository with one source file, one test file and a
 // CONSTRAINTS.md carrying a floor bullet, a coverage minimum, a bundle maximum and an
@@ -16,7 +16,7 @@ const { spawnSync } = require('node:child_process');
 const { after, before, test } = require('node:test');
 
 const REFERENCE = path.join(
-  __dirname, '..', 'skills', 'constraint-driven-development', 'references', 'floor-guard.md',
+  __dirname, '..', 'skills', 'engineering-constraint-driven-development', 'references', 'engineering-floor-guard.md',
 );
 const CONSTRAINTS = [
   '# Constraints',
@@ -48,7 +48,7 @@ before(() => {
   scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-floor-guard-test-'));
   const source = fs.readFileSync(REFERENCE, 'utf8');
   const match = source.match(/```js\n([\s\S]*?)\n```/);
-  assert.ok(match, 'floor-guard.md must contain one fenced js block');
+  assert.ok(match, 'engineering-floor-guard.md must contain one fenced js block');
   guard = path.join(scratch, 'floor-guard.mjs');
   fs.writeFileSync(guard, match[1] + '\n');
 });

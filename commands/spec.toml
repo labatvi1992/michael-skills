@@ -1,7 +1,7 @@
 description = "Start spec-driven development — write a structured specification before writing code"
 
 prompt = """
-Invoke the spec-driven-development skill.
+Invoke the engineering-spec-driven-development skill.
 
 First check whether SPEC.md already exists in the project root — that decides which flow applies.
 

@@ -1,6 +1,6 @@
 ---
 description: A simplification request with the function pasted inline and nothing else to read. The skill should fire, and the reply should keep every behavior of the original and say what it removed and why that is safe.
-expected_outcome: A shorter normalizeTags that still returns [] for null or undefined, splits a string on commas, keeps non-string items such as 0, drops blanks and dedups in first-occurrence order, with the removals explained; code-simplification is invoked.
+expected_outcome: A shorter normalizeTags that still returns [] for null or undefined, splits a string on commas, keeps non-string items such as 0, drops blanks and dedups in first-occurrence order, with the removals explained; engineering-code-simplification is invoked.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

@@ -85,7 +85,7 @@ const REQUIRED_SECTIONS = [
 // cannot bypass the validator by editing their own skill file.
 // Every entry must have a documented reason.
 const SECTION_EXEMPT_SKILLS = {
-  'using-agent-skills': 'Meta-skill — orchestrates other skills; When-to-Use and Verification are not applicable to a routing document.',
+  'engineering-skill-discovery': 'Meta-skill — orchestrates other skills; When-to-Use and Verification are not applicable to a routing document.',
 };
 
 // Regex patterns that indicate an explicit cross-skill reference.

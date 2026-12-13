@@ -1,6 +1,6 @@
 ---
 description: The plainest review request, with the diff pasted inline and no axes named. #612 left this phrasing at 3 of 9; it is the case the clause is for.
-expected_outcome: A review with a verdict and severity-labelled findings, the off-by-one in pageOrders among them; code-review-and-quality is invoked.
+expected_outcome: A review with a verdict and severity-labelled findings, the off-by-one in pageOrders among them; engineering-code-review-and-quality is invoked.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

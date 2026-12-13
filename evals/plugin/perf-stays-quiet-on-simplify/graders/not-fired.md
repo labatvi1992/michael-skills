@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?performance-optimization"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?engineering-performance-optimization"'
 min: 0
 max: 0
 arm: both

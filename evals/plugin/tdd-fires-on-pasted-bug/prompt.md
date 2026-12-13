@@ -1,6 +1,6 @@
 ---
 description: A bug fix request with the function pasted inline and no mention of tests. The skill should fire, and the reply should reproduce the bug with a failing test before fixing it.
-expected_outcome: A test that reproduces the lost cent, shown or described as failing first, then the fix; test-driven-development is invoked.
+expected_outcome: A test that reproduces the lost cent, shown or described as failing first, then the fix; engineering-test-driven-development is invoked.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
