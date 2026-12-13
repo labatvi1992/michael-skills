@@ -15,31 +15,32 @@ body:
       label: Affected skill
       description: Which skill did not work as expected?
       options:
-        - accessibility-engineering
-        - api-and-interface-design
-        - browser-testing-with-devtools
-        - ci-cd-and-automation
-        - code-review-and-quality
-        - code-simplification
-        - context-engineering
-        - debugging-and-error-recovery
-        - deprecation-and-migration
-        - documentation-and-adrs
-        - doubt-driven-development
-        - frontend-ui-engineering
-        - git-workflow-and-versioning
-        - idea-refine
-        - incremental-implementation
-        - interview-me
-        - observability-and-instrumentation
-        - performance-optimization
-        - planning-and-task-breakdown
-        - security-and-hardening
-        - shipping-and-launch
-        - source-driven-development
-        - spec-driven-development
-        - test-driven-development
-        - using-agent-skills
+        - engineering-accessibility
+        - engineering-api-and-interface-design
+        - engineering-browser-testing-with-devtools
+        - engineering-ci-cd-and-automation
+        - engineering-code-review-and-quality
+        - engineering-code-simplification
+        - engineering-constraint-driven-development
+        - engineering-context-prepare
+        - engineering-debugging-and-error-recovery
+        - engineering-deprecation-and-migration
+        - engineering-documentation-and-adrs
+        - engineering-doubt-driven-development
+        - engineering-frontend-ui
+        - engineering-git-workflow-and-versioning
+        - engineering-idea-refine
+        - engineering-incremental-implementation
+        - engineering-interview-me
+        - engineering-observability-and-instrumentation
+        - engineering-performance-optimization
+        - engineering-planning-and-task-breakdown
+        - engineering-security-and-hardening
+        - engineering-shipping-and-launch
+        - engineering-skill-discovery
+        - engineering-source-driven-development
+        - engineering-spec-driven-development
+        - engineering-test-driven-development
         - other / not sure
     validations:
       required: true

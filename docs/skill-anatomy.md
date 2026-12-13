@@ -33,11 +33,7 @@ description: Guides agents through [task/workflow]. Use when [specific trigger c
 - `description`: Start with what the skill does in third person, then include one or more clear "Use when" trigger conditions. Include both *what* and *when*. Maximum 1024 characters.
 - Top-level keys are limited to the [Agent Skills specification](https://agentskills.io) fields: `name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools`. Vendor or runtime controls such as `model`, `tools`, `max_turns`, or `context` go under `metadata` or in a per-agent adapter file; see [docs/advanced-per-agent-configuration.md](advanced-per-agent-configuration.md). The validator rejects any other top-level key.
 
-Published names are compatibility identifiers. In particular,
-`browser-testing-with-devtools` is the stable upstream name because other
-skills refer to it directly. A downstream catalog may rename it, but that
-catalog owns the alias or migration mapping; downstream-only aliases are not
-maintained in this repository.
+Published names are compatibility identifiers across the catalog (all skills, agents, and shared references carry the `engineering-` prefix). In particular, `engineering-browser-testing-with-devtools` is the stable upstream name because other skills refer to it directly. A downstream catalog may alias or rename it, but that catalog owns any migration mapping; downstream-only aliases are not maintained in this repository.
 
 **Why this matters:** Agents discover skills by reading descriptions. The description is injected into the system prompt, so it must tell the agent both what the skill provides and when to activate it. Do not summarize the workflow — if the description contains process steps, the agent may follow the summary instead of reading the full skill.
 
@@ -121,7 +117,7 @@ Checklists used by more than one skill — testing, security, performance, acces
 
 This is a pack-level design choice. The Agent Skills spec describes a skill as a self-contained directory, but several skills here point at the same checklists. Colocating those would force one of two options: copy the checklist into every skill that uses it, or pick one skill to "own" it and have the others reach into that directory. Both drift over time. A single repo-root copy stays the source of truth.
 
-A per-skill install copies only `skills/<name>/`, so each skill carries its own copy of the shared checklists it uses, in `skills/<name>/references/shared/`, and links it as `references/shared/security-checklist.md`. `node scripts/sync-shared-references.js` writes those copies from the root files: run it after editing a root checklist or adding a link to one. `shared/` belongs to the script, which rewrites it on every run, so never edit or add a file there by hand. Each copy is byte for byte the root file, so git stores it once; `.gitattributes` marks the copies `linguist-generated` so GitHub collapses them in diffs; CI runs the script with `--check` and fails when a copy is missing, out of date, or no longer linked. Symlinks would avoid the copies, but Git for Windows checks them out as plain text files by default.
+A per-skill install copies only `skills/<name>/`, so each skill carries its own copy of the shared checklists it uses, in `skills/<name>/references/shared/`, and links it as `references/shared/engineering-security-checklist.md`. `node scripts/sync-shared-references.js` writes those copies from the root files: run it after editing a root checklist or adding a link to one. `shared/` belongs to the script, which rewrites it on every run, so never edit or add a file there by hand. Each copy is byte for byte the root file, so git stores it once; `.gitattributes` marks the copies `linguist-generated` so GitHub collapses them in diffs; CI runs the script with `--check` and fails when a copy is missing, out of date, or no longer linked. Symlinks would avoid the copies, but Git for Windows checks them out as plain text files by default.
 
 Current convention: material used by exactly one skill is a supporting file inside that skill's directory; material shared across skills goes in `references/`, and each skill that uses it links the generated copy in `skills/<name>/references/shared/`.
 
@@ -182,8 +178,8 @@ This is about skill *content*; the portability of `references/` *paths* is a sep
 Reference other skills by name:
 
 ```markdown
-Follow the `test-driven-development` skill for writing tests.
-If the build breaks, use the `debugging-and-error-recovery` skill.
+Follow the `engineering-test-driven-development` skill for writing tests.
+If the build breaks, use the `engineering-debugging-and-error-recovery` skill.
 ```
 
 Don't duplicate content between skills — reference and link instead.

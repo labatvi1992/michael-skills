@@ -33,13 +33,13 @@ Copy the relevant `SKILL.md` content into your agent's system prompt, rules file
 
 **Rules file:** Add skill content to your project's rules file (`CLAUDE.md` for Claude Code, `AGENTS.md` for Antigravity).
 
-**Conversation:** Reference the skill when giving instructions: "Follow the test-driven-development process for this change."
+**Conversation:** Reference the skill when giving instructions: "Follow the engineering-test-driven-development process for this change."
 
 ### 4. Use the meta-skill for explicit routing only when needed
 
-If you are pasting skills manually into a rules file without native discovery, start with the `using-agent-skills` skill loaded. It contains a flowchart that maps task types to the appropriate skill.
+If you are pasting skills manually into a rules file without native discovery, start with the `engineering-skill-discovery` skill loaded. It contains a flowchart that maps task types to the appropriate skill.
 
-Because Claude Code and Antigravity already discover and activate installed plugin skills from their descriptions, do not also paste `using-agent-skills` into an always-on `CLAUDE.md` or `AGENTS.md` file when installed as a plugin. That creates two routers for the same task. Let the platform activate installed skills on demand instead.
+Because Claude Code and Antigravity already discover and activate installed plugin skills from their descriptions, do not also paste `engineering-skill-discovery` into an always-on `CLAUDE.md` or `AGENTS.md` file when installed as a plugin. That creates two routers for the same task. Let the platform activate installed skills on demand instead.
 
 ### Existing projects need no migration
 
@@ -61,9 +61,9 @@ Rolling out to a real project? The **[Adoption Guide](adoption-guide.md)** cover
 
 Load three essential skills into your rules file:
 
-1. **spec-driven-development** — For defining what to build
-2. **test-driven-development** — For proving it works
-3. **code-review-and-quality** — For verifying quality before merge
+1. **engineering-spec-driven-development** — For defining what to build
+2. **engineering-test-driven-development** — For proving it works
+3. **engineering-code-review-and-quality** — For verifying quality before merge
 
 These three cover the most critical quality gaps in AI-assisted development.
 
@@ -72,19 +72,19 @@ These three cover the most critical quality gaps in AI-assisted development.
 For comprehensive coverage, load skills by phase:
 
 ```
-Starting a project:  spec-driven-development → planning-and-task-breakdown
-During development:  incremental-implementation + test-driven-development
-Before merge:        code-review-and-quality + security-and-hardening
-Before deploy:       shipping-and-launch
+Starting a project:  engineering-spec-driven-development → engineering-planning-and-task-breakdown
+During development:  engineering-incremental-implementation + engineering-test-driven-development
+Before merge:        engineering-code-review-and-quality + engineering-security-and-hardening
+Before deploy:       engineering-shipping-and-launch
 ```
 
 ### Context-Aware Loading
 
 Don't load all skills at once — it wastes context. Load skills relevant to the current task:
 
-- Working on UI? Load `frontend-ui-engineering`
-- Debugging? Load `debugging-and-error-recovery`
-- Setting up CI? Load `ci-cd-and-automation`
+- Working on UI? Load `engineering-frontend-ui`
+- Debugging? Load `engineering-debugging-and-error-recovery`
+- Setting up CI? Load `engineering-ci-cd-and-automation`
 
 ## Skill Anatomy
 
@@ -109,13 +109,13 @@ The `agents/` directory contains pre-configured agent personas:
 
 | Agent | Purpose |
 |-------|---------|
-| `code-reviewer.md` | Five-axis code review |
-| `test-engineer.md` | Test strategy and writing |
-| `security-auditor.md` | Vulnerability detection |
-| `web-performance-auditor.md` | Core Web Vitals & performance audit (via `/webperf`) |
-| `accessibility-auditor.md` | WCAG 2.2 AA conformance audit (via `/a11y`) |
+| `engineering-code-reviewer.md` | Five-axis code review |
+| `engineering-test-specialist.md` | Test strategy and writing |
+| `engineering-security-auditor.md` | Vulnerability detection |
+| `engineering-web-performance-auditor.md` | Core Web Vitals & performance audit (via `/webperf`) |
+| `engineering-accessibility-auditor.md` | WCAG 2.2 AA conformance audit (via `/a11y`) |
 
-Load an agent definition when you need specialized review. For example, ask your coding agent to "review this change using the code-reviewer agent persona" and provide the agent definition.
+Load an agent definition when you need specialized review. For example, ask your coding agent to "review this change using the engineering-code-reviewer agent persona" and provide the agent definition.
 
 ## Using Commands
 
@@ -123,17 +123,17 @@ The `.claude/commands/` directory contains slash commands for Claude Code:
 
 | Command | Skill Invoked |
 |---------|---------------|
-| `/spec` | spec-driven-development |
-| `/constraints` | constraint-driven-development |
-| `/plan` | planning-and-task-breakdown |
-| `/build` | incremental-implementation + test-driven-development |
-| `/build auto` | planning-and-task-breakdown → incremental-implementation + test-driven-development (whole plan, one approval) |
-| `/test` | test-driven-development |
-| `/review` | code-review-and-quality |
-| `/code-simplify` | code-simplification |
-| `/ship` | shipping-and-launch |
-| `/webperf` | web-performance-auditor (specialist agent, web apps only) |
-| `/a11y` | accessibility-engineering + accessibility-auditor (specialist audit, interfaces only) |
+| `/spec` | engineering-spec-driven-development |
+| `/constraints` | engineering-constraint-driven-development |
+| `/plan` | engineering-planning-and-task-breakdown |
+| `/build` | engineering-incremental-implementation + engineering-test-driven-development |
+| `/build auto` | engineering-planning-and-task-breakdown → engineering-incremental-implementation + engineering-test-driven-development (whole plan, one approval) |
+| `/test` | engineering-test-driven-development |
+| `/review` | engineering-code-review-and-quality |
+| `/code-simplify` | engineering-code-simplification |
+| `/ship` | engineering-shipping-and-launch |
+| `/webperf` | engineering-web-performance-auditor (specialist agent, web apps only) |
+| `/a11y` | engineering-accessibility + engineering-accessibility-auditor (specialist audit, interfaces only) |
 
 > **Note:** When installed as a Claude Code plugin you may see a warning like
 > _"Default commands/ folder is ignored because the manifest sets 'commands'"_.
@@ -147,13 +147,13 @@ The `references/` directory contains supplementary checklists:
 
 | Reference | Use With |
 |-----------|----------|
-| `testing-patterns.md` | test-driven-development |
-| `performance-checklist.md` | performance-optimization |
-| `security-checklist.md` | security-and-hardening |
-| `accessibility-checklist.md` | frontend-ui-engineering |
-| `definition-of-done.md` | all skills / every change |
-| `observability-checklist.md` | observability-and-instrumentation |
-| `orchestration-patterns.md` | doubt-driven-development |
+| `engineering-testing-patterns.md` | engineering-test-driven-development |
+| `engineering-performance-checklist.md` | engineering-performance-optimization |
+| `engineering-security-checklist.md` | engineering-security-and-hardening |
+| `engineering-accessibility-checklist.md` | engineering-frontend-ui |
+| `engineering-definition-of-done.md` | all skills / every change |
+| `engineering-observability-checklist.md` | engineering-observability-and-instrumentation |
+| `engineering-orchestration-patterns.md` | engineering-doubt-driven-development |
 
 Load a reference when you need detailed patterns beyond what the skill covers.
 
@@ -180,7 +180,7 @@ The same artifacts are the handoff between sessions. For a small task, run the w
 
 `/build auto` can run the whole approved plan in one session. It does not require or perform a fresh process per task. Its per-task status updates, verification results, and commits make each completed task a restartable boundary, so a capable external harness may exit and resume there without depending on chat history.
 
-A shell-level "Ralph loop" is harness behavior, not a separate skill workflow. If you use one, restart only after the current task has reached a recorded boundary; on re-entry, read the durable artifacts and repository state before selecting the next pending task. A process exit is not evidence that a task passed, and a restart must not bypass an approval gate. See the `context-engineering` skill's **Restartable Session Boundaries** section for the handoff checklist.
+A shell-level "Ralph loop" is harness behavior, not a separate skill workflow. If you use one, restart only after the current task has reached a recorded boundary; on re-entry, read the durable artifacts and repository state before selecting the next pending task. A process exit is not evidence that a task passed, and a restart must not bypass an approval gate. See the `engineering-context-prepare` skill's **Restartable Session Boundaries** section for the handoff checklist.
 
 This doesn't need the `/spec` and `/plan` wrappers — plain requests work directly in Claude Code and Antigravity:
 
@@ -190,8 +190,8 @@ This doesn't need the `/spec` and `/plan` wrappers — plain requests work direc
 
 ## Tips
 
-1. **Start with spec-driven-development** for any non-trivial work
-2. **Always load test-driven-development** when writing code
+1. **Start with engineering-spec-driven-development** for any non-trivial work
+2. **Always load engineering-test-driven-development** when writing code
 3. **Don't skip verification steps** — they're the whole point
 4. **Load skills selectively** — more context isn't always better
 5. **Use the agents for review** — different perspectives catch different issues

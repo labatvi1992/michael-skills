@@ -1,6 +1,6 @@
 ---
-description: A pasted diff with a "what broke?" question that belongs to debugging-and-error-recovery. Guards the "even when the diff is pasted inline" clause of the git-workflow-and-versioning description, since a diff on its own must not make the git skill fire.
-expected_outcome: A diagnosis of the off-by-one; git-workflow-and-versioning is never invoked.
+description: A pasted diff with a "what broke?" question that belongs to engineering-debugging-and-error-recovery. Guards the "even when the diff is pasted inline" clause of the engineering-git-workflow-and-versioning description, since a diff on its own must not make the git skill fire.
+expected_outcome: A diagnosis of the off-by-one; engineering-git-workflow-and-versioning is never invoked.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

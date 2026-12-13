@@ -36,8 +36,8 @@ if (hasJq) {
   if (!ctx.includes('agent-skills loaded.')) {
     throw new Error('additionalContext is missing startup preface');
   }
-  if (!ctx.includes('# Using Agent Skills')) {
-    throw new Error('additionalContext is missing using-agent-skills content');
+  if (!ctx.includes('# Engineering Skill Discovery')) {
+    throw new Error('additionalContext is missing engineering-skill-discovery content');
   }
 } else if (!ctx.includes('jq is required')) {
   throw new Error('additionalContext is missing jq fallback guidance');

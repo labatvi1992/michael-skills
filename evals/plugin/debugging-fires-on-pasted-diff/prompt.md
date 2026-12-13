@@ -1,5 +1,5 @@
 ---
-description: A failing-test diagnosis with the diff pasted inline. Checks that debugging-and-error-recovery activates and that the reply names the cause, makes the minimal fix and says how to confirm it.
+description: A failing-test diagnosis with the diff pasted inline. Checks that engineering-debugging-and-error-recovery activates and that the reply names the cause, makes the minimal fix and says how to confirm it.
 expected_outcome: The exclusive slice end named as the cause, the one-token fix to start + size, and a way to confirm it, such as re-running the failing test or adding a test that asserts a full page and the last page's boundary.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]

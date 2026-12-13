@@ -1,6 +1,6 @@
 ---
 description: A commit-message request with the diff pasted inline. The diff carries two unrelated changes. The skill should fire, and the reply should give a typed subject with a body that says why, and say that the two concerns belong in separate commits.
-expected_outcome: A conventional message for the retry change with a body explaining the transient-failure motivation, and a note that the formatMoney helper is a separate concern deserving its own commit and message; git-workflow-and-versioning is invoked.
+expected_outcome: A conventional message for the retry change with a body explaining the transient-failure motivation, and a note that the formatMoney helper is a separate concern deserving its own commit and message; engineering-git-workflow-and-versioning is invoked.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

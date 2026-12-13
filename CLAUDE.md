@@ -8,7 +8,7 @@ This is the agent-skills project — a collection of production-grade engineerin
 
 ```
 skills/           → Core skills (SKILL.md per directory)
-agents/           → Reusable agent personas (code-reviewer, test-engineer, security-auditor, web-performance-auditor, accessibility-auditor)
+agents/           → Reusable agent personas (engineering-code-reviewer, engineering-test-specialist, engineering-security-auditor, engineering-web-performance-auditor, engineering-accessibility-auditor)
 hooks/            → Session lifecycle hooks
 .claude/commands/ → Claude Code slash commands (/spec, /plan, /build, /test, /review, /code-simplify, /ship; plus /webperf and /a11y)
 commands/         → Antigravity command definitions (TOML)
@@ -19,12 +19,12 @@ docs/             → Setup guides for Claude Code and Antigravity
 
 ## Skills by Phase
 
-**Define:** interview-me, idea-refine, spec-driven-development
-**Plan:** planning-and-task-breakdown
-**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, api-and-interface-design
-**Verify:** browser-testing-with-devtools, debugging-and-error-recovery
-**Review:** code-review-and-quality, code-simplification, security-and-hardening, performance-optimization, accessibility-engineering
-**Ship:** git-workflow-and-versioning, ci-cd-and-automation, deprecation-and-migration, documentation-and-adrs, observability-and-instrumentation, shipping-and-launch
+**Define:** engineering-interview-me, engineering-idea-refine, engineering-spec-driven-development, engineering-constraint-driven-development
+**Plan:** engineering-planning-and-task-breakdown
+**Build:** engineering-incremental-implementation, engineering-test-driven-development, engineering-context-prepare, engineering-source-driven-development, engineering-doubt-driven-development, engineering-frontend-ui, engineering-api-and-interface-design
+**Verify:** engineering-browser-testing-with-devtools, engineering-debugging-and-error-recovery
+**Review:** engineering-code-review-and-quality, engineering-code-simplification, engineering-security-and-hardening, engineering-performance-optimization, engineering-accessibility
+**Ship:** engineering-git-workflow-and-versioning, engineering-ci-cd-and-automation, engineering-deprecation-and-migration, engineering-documentation-and-adrs, engineering-observability-and-instrumentation, engineering-shipping-and-launch
 
 ## Conventions
 

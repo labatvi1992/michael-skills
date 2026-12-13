@@ -9,7 +9,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { after, test } = require('node:test');
 
-const gate = path.join(__dirname, '..', 'skills', 'constraint-driven-development', 'scripts', 'quality-gate.mjs');
+const gate = path.join(__dirname, '..', 'skills', 'engineering-constraint-driven-development', 'scripts', 'quality-gate.mjs');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-quality-gate-'));
 after(() => fs.rmSync(scratch, { recursive: true, force: true }));
 

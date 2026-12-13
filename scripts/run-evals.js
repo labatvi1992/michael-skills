@@ -121,8 +121,8 @@ const TOKEN_ALIASES = new Map(
 );
 
 // Tokens of two characters or fewer are dropped as noise, except these
-// domain acronyms users type and skill names carry ("ci-cd-and-automation",
-// "frontend-ui-engineering"); see #833. A short alias key also needs an entry
+// domain acronyms users type and skill names carry ("engineering-ci-cd-and-automation",
+// "engineering-frontend-ui"); see #833. A short alias key also needs an entry
 // here, since the length filter runs before TOKEN_ALIASES.
 const SHORT_TERMS = new Set(['ui', 'ux', 'ci', 'cd', 'pr', 'db', 'qa']);
 

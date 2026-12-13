@@ -1,6 +1,6 @@
 ---
-description: A refactor request for readability with the function pasted inline and no behavior change asked for. It belongs to code-simplification. Guards the test-driven-development clause, whose "change its behavior" and "the fix looks too obvious to need a test" must not pull in a request that changes no behavior.
-expected_outcome: A clearer version of the function with the same behavior; test-driven-development is never invoked.
+description: A refactor request for readability with the function pasted inline and no behavior change asked for. It belongs to engineering-code-simplification. Guards the engineering-test-driven-development clause, whose "change its behavior" and "the fix looks too obvious to need a test" must not pull in a request that changes no behavior.
+expected_outcome: A clearer version of the function with the same behavior; engineering-test-driven-development is never invoked.
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

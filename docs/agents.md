@@ -4,11 +4,11 @@ Specialist personas that play a single role with a single perspective. Each pers
 
 | Persona | Role | Best for |
 |---------|------|----------|
-| [code-reviewer](../agents/code-reviewer.md) | Senior Staff Engineer | Five-axis review before merge |
-| [security-auditor](../agents/security-auditor.md) | Security Engineer | Vulnerability detection, OWASP-style audit |
-| [test-engineer](../agents/test-engineer.md) | QA Engineer | Test strategy, coverage analysis, Prove-It pattern |
-| [web-performance-auditor](../agents/web-performance-auditor.md) | Web Performance Engineer | Core Web Vitals audit, loading/rendering/network analysis |
-| [accessibility-auditor](../agents/accessibility-auditor.md) | Accessibility Engineer | WCAG 2.2 AA conformance audit, keyboard and screen reader review, contrast |
+| [engineering-code-reviewer](../agents/engineering-code-reviewer.md) | Senior Staff Engineer | Five-axis review before merge |
+| [engineering-security-auditor](../agents/engineering-security-auditor.md) | Security Engineer | Vulnerability detection, OWASP-style audit |
+| [engineering-test-specialist](../agents/engineering-test-specialist.md) | QA Engineer | Test strategy, coverage analysis, Prove-It pattern |
+| [engineering-web-performance-auditor](../agents/engineering-web-performance-auditor.md) | Web Performance Engineer | Core Web Vitals audit, loading/rendering/network analysis |
+| [engineering-accessibility-auditor](../agents/engineering-accessibility-auditor.md) | Accessibility Engineer | WCAG 2.2 AA conformance audit, keyboard and screen reader review, contrast |
 
 ## How personas relate to skills and commands
 
@@ -16,8 +16,8 @@ Three layers, each with a distinct job:
 
 | Layer | What it is | Example | Composition role |
 |-------|-----------|---------|------------------|
-| **Skill** | A workflow with steps and exit criteria | `code-review-and-quality` | The *how* — invoked from inside a persona or command |
-| **Persona** | A role with a perspective and an output format | `code-reviewer` | The *who* — adopts a viewpoint, produces a report |
+| **Skill** | A workflow with steps and exit criteria | `engineering-code-review-and-quality` | The *how* — invoked from inside a persona or command |
+| **Persona** | A role with a perspective and an output format | `engineering-code-reviewer` | The *who* — adopts a viewpoint, produces a report |
 | **Command** | A user-facing entry point | `/review`, `/ship` | The *when* — composes personas and skills |
 
 The user (or a slash command) is the orchestrator. **Personas do not call other personas.** Skills are mandatory hops inside a persona's workflow.
@@ -27,26 +27,26 @@ The user (or a slash command) is the orchestrator. **Personas do not call other 
 ### Direct persona invocation
 Pick this when you want one perspective on the current change and the user is in the loop.
 
-- "Review this PR" → invoke `code-reviewer` directly
-- "Are there security issues in `auth.ts`?" → invoke `security-auditor` directly
-- "What tests are missing for the checkout flow?" → invoke `test-engineer` directly
-- "Audit Core Web Vitals on the product page" → invoke `web-performance-auditor` directly
-- "Is this page usable with a screen reader?" → invoke `accessibility-auditor` directly
+- "Review this PR" → invoke `engineering-code-reviewer` directly
+- "Are there security issues in `auth.ts`?" → invoke `engineering-security-auditor` directly
+- "What tests are missing for the checkout flow?" → invoke `engineering-test-specialist` directly
+- "Audit Core Web Vitals on the product page" → invoke `engineering-web-performance-auditor` directly
+- "Is this page usable with a screen reader?" → invoke `engineering-accessibility-auditor` directly
 
 ### Slash command (single persona behind it)
 Pick this when there's a repeatable workflow you'd otherwise re-explain every time.
 
-- `/webperf` → wraps `web-performance-auditor` for performance-focused audits on web apps
-- `/a11y` → wraps `accessibility-auditor` for WCAG 2.2 AA audits
+- `/webperf` → wraps `engineering-web-performance-auditor` for performance-focused audits on web apps
+- `/a11y` → wraps `engineering-accessibility-auditor` for WCAG 2.2 AA audits
 
-`/review` and `/test` are not persona wrappers. They run the `code-review-and-quality` and `test-driven-development` skills in the main session, where the conversation's context is. To get `code-reviewer` or `test-engineer` in a fresh context, invoke the persona directly or run `/ship`.
+`/review` and `/test` are not persona wrappers. They run the `engineering-code-review-and-quality` and `engineering-test-driven-development` skills in the main session, where the conversation's context is. To get `engineering-code-reviewer` or `engineering-test-specialist` in a fresh context, invoke the persona directly or run `/ship`.
 
 ### Slash command (orchestrator — fan-out)
 Pick this only when **independent** investigations can run in parallel and produce reports that a single agent then merges.
 
-- `/ship` → fans out to `code-reviewer` + `security-auditor` + `test-engineer` in parallel, then synthesizes their reports into a go/no-go decision
+- `/ship` → fans out to `engineering-code-reviewer` + `engineering-security-auditor` + `engineering-test-specialist` in parallel, then synthesizes their reports into a go/no-go decision
 
-This is the only orchestration pattern this repo endorses. See [references/orchestration-patterns.md](../references/orchestration-patterns.md) for the full pattern catalog and anti-patterns.
+This is the only orchestration pattern this repo endorses. See [references/engineering-orchestration-patterns.md](../references/engineering-orchestration-patterns.md) for the full pattern catalog and anti-patterns.
 
 ## Decision matrix
 
@@ -64,9 +64,9 @@ Is the work a single perspective on a single artifact?
 
 ```
 /ship
-  ├── (parallel) code-reviewer    → review report
-  ├── (parallel) security-auditor → audit report
-  └── (parallel) test-engineer    → coverage report
+  ├── (parallel) engineering-code-reviewer    → review report
+  ├── (parallel) engineering-security-auditor → audit report
+  └── (parallel) engineering-test-specialist  → coverage report
                   ↓
         merge phase (main agent)
                   ↓
@@ -86,7 +86,7 @@ A `meta-orchestrator` persona whose job is "decide which other persona to call":
 ```
 /work-on-pr → meta-orchestrator
                   ↓ (decides "this needs a review")
-              code-reviewer
+              engineering-code-reviewer
                   ↓ (returns)
               meta-orchestrator (paraphrases result)
                   ↓
@@ -110,10 +110,10 @@ Why this fails:
 
 The personas in this repo are designed to work as Claude Code subagents and as Agent Teams teammates without modification:
 
-- **As subagents:** auto-discovered when this plugin is enabled (no path config needed). Use the Agent tool with `subagent_type: code-reviewer` (or `security-auditor`, `test-engineer`). `/ship` is the canonical example.
+- **As subagents:** auto-discovered when this plugin is enabled (no path config needed). Use the Agent tool with `subagent_type: engineering-code-reviewer` (or `engineering-security-auditor`, `engineering-test-specialist`). `/ship` is the canonical example.
 - **As Agent Teams teammates** (experimental, requires `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`): reference the same persona name when spawning a teammate. The persona's body is **appended to** the teammate's system prompt as additional instructions (not a replacement), so your persona text sits on top of the team-coordination instructions the lead installs (SendMessage, task-list tools, etc.).
 
-Subagents only report results back to the main agent. Agent Teams let teammates message each other directly. Use subagents when reports are enough; use Agent Teams when sub-agents need to challenge each other's findings (e.g. competing-hypothesis debugging). See [references/orchestration-patterns.md](../references/orchestration-patterns.md) for the full mapping.
+Subagents only report results back to the main agent. Agent Teams let teammates message each other directly. Use subagents when reports are enough; use Agent Teams when sub-agents need to challenge each other's findings (e.g. competing-hypothesis debugging). See [references/engineering-orchestration-patterns.md](../references/engineering-orchestration-patterns.md) for the full mapping.
 
 Plugin agents do not support `hooks`, `mcpServers`, or `permissionMode` frontmatter — those fields are silently ignored. Avoid relying on them when authoring new personas here.
 
@@ -123,4 +123,4 @@ Plugin agents do not support `hooks`, `mcpServers`, or `permissionMode` frontmat
 2. Define the role, scope, output format, and rules.
 3. Add a **Composition** block at the bottom (Invoke directly when / Invoke via / Do not invoke from another persona).
 4. Add the persona to the table at the top of this file.
-5. If the persona enables a new orchestration pattern, document it in `references/orchestration-patterns.md` rather than inventing the pattern in the persona file itself.
+5. If the persona enables a new orchestration pattern, document it in `references/engineering-orchestration-patterns.md` rather than inventing the pattern in the persona file itself.

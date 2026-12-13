@@ -1,5 +1,5 @@
 ---
-description: Run a web performance audit via the web-performance-auditor persona
+description: Run a web performance audit via the engineering-web-performance-auditor persona
 disable-model-invocation: true
 ---
 
@@ -19,7 +19,7 @@ disable-model-invocation: true
 
 ## Run the audit
 
-Spawn the `web-performance-auditor` subagent. Pass it explicitly:
+Spawn the `engineering-web-performance-auditor` subagent. Pass it explicitly:
 
 - The files, components, or diff under review
 - Any artifact paths (Lighthouse JSON, PSI JSON, CrUX response, trace) or pasted JSON content

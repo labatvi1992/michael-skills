@@ -23,25 +23,25 @@ Antigravity and Claude Code follow a **skill-driven execution model** grounded i
 
 Automatically map user intent to skills:
 
-- Feature / new functionality → `spec-driven-development`, then `incremental-implementation`, `test-driven-development`
-- Planning / breakdown → `planning-and-task-breakdown`
-- Bug / failure / unexpected behavior → `debugging-and-error-recovery`
-- Code review → `code-review-and-quality`
-- Refactoring / simplification → `code-simplification`
-- API or interface design → `api-and-interface-design`
-- UI work → `frontend-ui-engineering`
-- Accessibility audit / a11y review → `accessibility-engineering`
+- Feature / new functionality → `engineering-spec-driven-development`, then `engineering-incremental-implementation`, `engineering-test-driven-development`
+- Planning / breakdown → `engineering-planning-and-task-breakdown`
+- Bug / failure / unexpected behavior → `engineering-debugging-and-error-recovery`
+- Code review → `engineering-code-review-and-quality`
+- Refactoring / simplification → `engineering-code-simplification`
+- API or interface design → `engineering-api-and-interface-design`
+- UI work → `engineering-frontend-ui`
+- Accessibility audit / a11y review → `engineering-accessibility`
 
 ### Lifecycle Mapping (Implicit Commands)
 
 When short slash wrappers are not invoked explicitly (or in Antigravity sessions where legacy TOML wrappers are inactive), follow this lifecycle internally:
 
-- DEFINE → `spec-driven-development`
-- PLAN → `planning-and-task-breakdown`
-- BUILD → `incremental-implementation` + `test-driven-development`
-- VERIFY → `debugging-and-error-recovery`
-- REVIEW → `code-review-and-quality`
-- SHIP → `shipping-and-launch`
+- DEFINE → `engineering-spec-driven-development`
+- PLAN → `engineering-planning-and-task-breakdown`
+- BUILD → `engineering-incremental-implementation` + `engineering-test-driven-development`
+- VERIFY → `engineering-debugging-and-error-recovery`
+- REVIEW → `engineering-code-review-and-quality`
+- SHIP → `engineering-shipping-and-launch`
 
 ### Execution Model
 
@@ -74,9 +74,9 @@ This repo has three composable layers. They have different jobs and should not b
 
 Composition rule: **the user (or a slash command) is the orchestrator. Personas do not invoke other personas.** A persona may invoke skills.
 
-The only multi-persona orchestration pattern this repo endorses is **parallel fan-out with a merge step** — used by `/ship` to run `code-reviewer`, `security-auditor`, and `test-engineer` concurrently and synthesize their reports. Do not build a "router" persona that decides which other persona to call; that's the job of slash commands and intent mapping.
+The only multi-persona orchestration pattern this repo endorses is **parallel fan-out with a merge step** — used by `/ship` to run `engineering-code-reviewer`, `engineering-security-auditor`, and `engineering-test-specialist` concurrently and synthesize their reports. Do not build a "router" persona that decides which other persona to call; that's the job of slash commands and intent mapping.
 
-See [docs/agents.md](docs/agents.md) for the decision matrix and [references/orchestration-patterns.md](references/orchestration-patterns.md) for the full pattern catalog.
+See [docs/agents.md](docs/agents.md) for the decision matrix and [references/engineering-orchestration-patterns.md](references/engineering-orchestration-patterns.md) for the full pattern catalog.
 
 **Claude Code interop:** the personas in `agents/` work as Claude Code subagents (auto-discovered from this plugin's `agents/` directory) and as Agent Teams teammates (referenced by name when spawning). Two platform constraints align with our rules: subagents cannot spawn other subagents, and teams cannot nest. Plugin agents silently ignore the `hooks`, `mcpServers`, and `permissionMode` frontmatter fields.
 
