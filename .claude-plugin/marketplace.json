@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "michael-skills",
+  "description": "Production-grade engineering skills for Claude Code and Antigravity — covering the full software development lifecycle from spec to ship.",
+  "owner": {
+    "name": "Michael",
+    "url": "https://github.com/labatvi1992"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "version": "0.6.19",
+      "source": {
+        "source": "github",
+        "repo": "labatvi1992/michael-skills"
+      },
+      "description": "Production-grade engineering skills covering every phase of software development: spec, plan, build, verify, review, and ship.",
+      "homepage": "https://github.com/labatvi1992/michael-skills",
+      "license": "MIT",
+      "keywords": ["skills", "agents", "engineering", "spec", "tdd", "review", "ship"]
+    }
+  ]
+}
