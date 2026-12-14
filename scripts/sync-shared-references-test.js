@@ -13,7 +13,7 @@ const SCRIPT = path.join(__dirname, 'sync-shared-references.js');
 const sandboxes = [];
 
 function makeSandbox() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-sync-shared-references-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-skills-sync-shared-references-test-'));
   const scriptsDir = path.join(root, 'scripts');
   fs.mkdirSync(path.join(scriptsDir, 'lib'), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(scriptsDir, 'sync-shared-references.js'));

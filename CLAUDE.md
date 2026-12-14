@@ -1,6 +1,6 @@
-# agent-skills
+# michael-skills
 
-This is the agent-skills project — a collection of production-grade engineering skills for Claude Code and Antigravity.
+This is the michael-skills project — a collection of production-grade engineering skills for Claude Code, Antigravity, and Codex.
 
 > **Scope:** This file configures agents working on the [`labatvi1992/michael-skills`](https://github.com/labatvi1992/michael-skills) repository itself, not other projects. Don't copy it into another project or a global agent configuration; the reusable assets are the skills in `skills/`.
 
@@ -9,12 +9,15 @@ This is the agent-skills project — a collection of production-grade engineerin
 ```
 skills/           → Core skills (SKILL.md per directory)
 agents/           → Reusable agent personas (engineering-code-reviewer, engineering-test-specialist, engineering-security-auditor, engineering-web-performance-auditor, engineering-accessibility-auditor)
-hooks/            → Session lifecycle hooks
+hooks/            → Session lifecycle hooks (Claude Code)
 .claude/commands/ → Claude Code slash commands (/spec, /plan, /build, /test, /review, /code-simplify, /ship; plus /webperf and /a11y)
 commands/         → Antigravity command definitions (TOML)
+.codex-plugin/    → Codex plugin manifest
+.agents/plugins/  → Codex marketplace catalog
+.codex/agents/    → Generated Codex subagent TOMLs (synced from agents/*.md)
 references/       → Supplementary checklists (testing, performance, security, accessibility, observability)
 evals/            → Skill eval cases + framework (see evals/README.md)
-docs/             → Setup guides for Claude Code and Antigravity
+docs/             → Setup guides for Claude Code, Antigravity, and Codex
 ```
 
 ## Skills by Phase
@@ -43,6 +46,7 @@ Before adding a new skill or significantly reworking an existing one, run the pr
 
 - `npm test` — Not applicable (this is a documentation project)
 - Validate: Check that all SKILL.md files have valid YAML frontmatter with name and description
+- Codex subagents: `node scripts/sync-codex-agents.js --check` — verify `.codex/agents/*.toml` matches `agents/*.md`
 - Evals: `node scripts/run-evals.js` — trigger/routing evals for every skill (CI); `--behavioral <skill>` for graded runs
 
 ## Pull Requests
@@ -59,3 +63,4 @@ PRs target the upstream repository's default branch. In a typical fork setup the
 - Always: Check the upstream repo's open PRs and issues for overlap before opening a new PR
 - Never: Add skills that are vague advice instead of actionable processes
 - Never: Duplicate content between skills — reference other skills instead. The one exception: the copies in `skills/<name>/references/shared/` are generated from the root `references/` by `node scripts/sync-shared-references.js` and are never edited or deleted by hand
+- Never: Edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js`

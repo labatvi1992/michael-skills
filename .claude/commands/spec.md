@@ -3,7 +3,7 @@ description: Start spec-driven development — write a structured specification 
 disable-model-invocation: true
 ---
 
-Invoke the agent-skills:engineering-spec-driven-development skill.
+Invoke the michael-skills:engineering-spec-driven-development skill.
 
 First check whether SPEC.md already exists in the project root — that decides which flow applies.
 

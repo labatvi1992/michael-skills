@@ -33,7 +33,7 @@ if (typeof out.additionalContext !== 'string' || !out.additionalContext.trim()) 
 
 const ctx = out.additionalContext;
 if (hasJq) {
-  if (!ctx.includes('agent-skills loaded.')) {
+  if (!ctx.includes('michael-skills loaded.')) {
     throw new Error('additionalContext is missing startup preface');
   }
   if (!ctx.includes('# Engineering Skill Discovery')) {
