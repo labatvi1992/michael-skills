@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "michael-skills",
-  "description": "Production-grade engineering skills for Claude Code and Antigravity — covering the full software development lifecycle from spec to ship.",
+  "description": "Production-grade engineering skills for Claude Code, Antigravity, and Codex — covering the full software development lifecycle from spec to ship.",
   "owner": {
     "name": "Michael",
     "url": "https://github.com/labatvi1992"
   },
   "plugins": [
     {
-      "name": "agent-skills",
+      "name": "michael-skills",
       "version": "0.7.0",
       "source": {
         "source": "github",

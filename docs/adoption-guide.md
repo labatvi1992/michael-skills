@@ -1,8 +1,8 @@
 # Adoption Guide: New Projects vs. Established Codebases
 
-How to roll out agent-skills depends heavily on where your codebase is in its life. A greenfield project can adopt the full lifecycle from commit one. A codebase with years of history needs an incremental path that respects what already exists, its conventions, its undocumented decisions, and its lack of test coverage in places you'd rather not touch blind.
+How to roll out michael-skills depends heavily on where your codebase is in its life. A greenfield project can adopt the full lifecycle from commit one. A codebase with years of history needs an incremental path that respects what already exists, its conventions, its undocumented decisions, and its lack of test coverage in places you'd rather not touch blind.
 
-This guide covers both paths. For installation mechanics, see [getting-started.md](getting-started.md) and [antigravity-setup.md](antigravity-setup.md). For what each skill does, see the [skill catalog in the README](../README.md#all-26-skills).
+This guide covers both paths. For installation mechanics, see [getting-started.md](getting-started.md), [antigravity-setup.md](antigravity-setup.md), and [codex-setup.md](codex-setup.md). For what each skill does, see the [skill catalog in the README](../README.md#all-26-skills).
 
 ---
 
@@ -27,9 +27,9 @@ A new project is the best-case scenario: there's no legacy behavior to preserve,
 
 ### Day 0 | Install and wire up
 
-1. Install the pack using the native plugin setup for Claude Code or Antigravity (see the [README Quick Start](../README.md#quick-start) and [getting-started.md](getting-started.md)).
-2. Because Claude Code and Antigravity route skills natively, install the plugin rather than preloading `engineering-skill-discovery` as always-on context.
-3. Add a short project rules file (`CLAUDE.md` for Claude Code, `AGENTS.md` for Antigravity) with your stack, commands, and boundaries, `engineering-context-prepare` describes what belongs there.
+1. Install the pack using the native plugin setup for Claude Code, Antigravity, or Codex (see the [README Quick Start](../README.md#quick-start), [getting-started.md](getting-started.md), and [codex-setup.md](codex-setup.md)).
+2. Because Claude Code, Antigravity, and Codex route skills natively, install the plugin rather than preloading `engineering-skill-discovery` as always-on context.
+3. Add a short project rules file (`CLAUDE.md` for Claude Code, `AGENTS.md` for Antigravity and Codex) with your stack, commands, and boundaries, `engineering-context-prepare` describes what belongs there.
 
 ### Day 0 | Define before you build
 

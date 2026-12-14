@@ -1,0 +1,20 @@
+{
+  "name": "michael-skills",
+  "interface": {
+    "displayName": "Michael Skills"
+  },
+  "plugins": [
+    {
+      "name": "michael-skills",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Agent Personas
 
-Specialist personas that play a single role with a single perspective. Each persona is a Markdown file consumed as a system prompt by your harness (Claude Code or Antigravity).
+Specialist personas that play a single role with a single perspective. Each persona is a Markdown file consumed as a system prompt by your harness (Claude Code or Antigravity), and synced to `.codex/agents/*.toml` for OpenAI Codex.
 
 | Persona | Role | Best for |
 |---------|------|----------|
@@ -116,6 +116,14 @@ The personas in this repo are designed to work as Claude Code subagents and as A
 Subagents only report results back to the main agent. Agent Teams let teammates message each other directly. Use subagents when reports are enough; use Agent Teams when sub-agents need to challenge each other's findings (e.g. competing-hypothesis debugging). See [references/engineering-orchestration-patterns.md](../references/engineering-orchestration-patterns.md) for the full mapping.
 
 Plugin agents do not support `hooks`, `mcpServers`, or `permissionMode` frontmatter — those fields are silently ignored. Avoid relying on them when authoring new personas here.
+
+## Codex interop
+
+For OpenAI Codex, `node scripts/sync-codex-agents.js` generates one `.codex/agents/<persona>.toml` profile from each `agents/<persona>.md` file:
+
+- **Single source of truth:** Never edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js` (CI checks parity with `--check`).
+- **Sandbox inheritance:** The generated `.toml` profiles omit `sandbox_mode` intentionally so subagents inherit the parent Codex session's sandbox and approval policy across all Codex CLI versions.
+- **Global reuse:** Codex automatically discovers `.codex/agents/*.toml` inside a repo checkout; to make the personas available across external repositories, copy `.codex/agents/*.toml` into `~/.codex/agents/`. See [docs/codex-setup.md](codex-setup.md).
 
 ## Adding a new persona
 

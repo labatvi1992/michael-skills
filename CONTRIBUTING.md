@@ -1,17 +1,18 @@
-# Contributing to Agent Skills
+# Contributing to Michael Skills
 
-Thanks for your interest in contributing! This project is a collection of production-grade engineering skills for **Claude Code** and **Antigravity**.
+Thanks for your interest in contributing! This project is a collection of production-grade engineering skills for **Claude Code**, **Antigravity**, and **OpenAI Codex**.
 
 New here? [docs/developer-onboarding.md](docs/developer-onboarding.md) is a guided tour of how the repo fits together (the five layers, the verification loop, and the contribution paths) and tells you when to read this document, [skill-anatomy.md](docs/skill-anatomy.md), and [evals/README.md](evals/README.md). This file is the authoritative rulebook; the onboarding guide is the map.
 
 ## Supported Platforms
 
-This repository supports **only two LLM/agent platforms**:
+This repository supports **three LLM/agent platforms**:
 
 - **Claude Code (`claude`)** — plugin manifests (`.claude-plugin/`), slash commands (`.claude/commands/*.md`), lifecycle hooks (`hooks/`), and repository instructions (`CLAUDE.md`).
 - **Antigravity (`antigravity` / `agy`)** — root plugin manifest (`plugin.json`), command definitions (`commands/*.toml`), and repository instructions (`AGENTS.md`).
+- **OpenAI Codex (`codex`)** — plugin and marketplace manifests (`.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`), generated subagent definitions (`.codex/agents/*.toml`, synced from `agents/*.md` via `node scripts/sync-codex-agents.js`), and repository instructions (`AGENTS.md`).
 
-All skills, commands, personas, and documentation must target Claude Code and Antigravity only. Support for other LLM providers or coding-agent hosts is out of scope; PRs adding adapters, setup guides, or provider-specific workarounds for other platforms will not be accepted.
+All skills, commands, personas, and documentation must target Claude Code, Antigravity, and Codex only. Support for other LLM providers or coding-agent hosts is out of scope; PRs adding adapters, setup guides, or provider-specific workarounds for other platforms will not be accepted.
 
 ## Adding a New Skill
 
@@ -24,7 +25,7 @@ This pack already covers most of the development lifecycle, and many proposals o
 3. **Check rejected proposals.** Search the [skill-change rejection ledger](evals/skill-impact.md) for earlier proposals that overlap with your idea and review their eval evidence before repeating the work.
 4. **Read the anatomy.** Confirm your idea fits the format in [docs/skill-anatomy.md](docs/skill-anatomy.md), an actionable workflow with verification, not vague advice.
 5. **Justify the gap in your PR description.** State explicitly why this isn't covered by an existing skill, open PR, or previously rejected proposal. If it overlaps, propose extending the existing skill instead of adding a new one.
-6. **Strip model-specific workarounds.** Keep skills portable between Claude Code and Antigravity. If a step can't be justified without naming a specific model version or one runtime's private tool name, it doesn't belong in a skill — describe the capability instead (see [Write the Procedure, Not the Workaround](docs/skill-anatomy.md#write-the-procedure-not-the-workaround)).
+6. **Strip model-specific workarounds.** Keep skills portable across Claude Code, Antigravity, and Codex. If a step can't be justified without naming a specific model version or one runtime's private tool name, it doesn't belong in a skill — describe the capability instead (see [Write the Procedure, Not the Workaround](docs/skill-anatomy.md#write-the-procedure-not-the-workaround)).
 
 If your idea is a refinement of an existing skill, prefer a focused edit to that skill over a new directory.
 
@@ -32,7 +33,7 @@ If your idea is a refinement of an existing skill, prefer a focused edit to that
 
 1. Create a directory under `skills/` with a kebab-case name
 2. Add a `SKILL.md` following the format in [docs/skill-anatomy.md](docs/skill-anatomy.md)
-3. Include YAML frontmatter with `name` and `description` fields, and no vendor or runtime keys at the top level (those go under `metadata` or in a Claude Code / Antigravity per-agent configuration; see [docs/advanced-per-agent-configuration.md](docs/advanced-per-agent-configuration.md))
+3. Include YAML frontmatter with `name` and `description` fields, and no vendor or runtime keys at the top level (those go under `metadata` or in a per-agent configuration; see [docs/advanced-per-agent-configuration.md](docs/advanced-per-agent-configuration.md))
 4. Ensure the `description` starts with what the skill does (third person), then includes one or more `Use when` trigger conditions
 
 ### Skill Quality Bar
@@ -83,7 +84,7 @@ If a skill or description change is rejected based on eval results, add one row 
 
 ## Repo-scoped files
 
-`AGENTS.md` (Antigravity) and `CLAUDE.md` (Claude Code) at the repo root configure agents working on the [`labatvi1992/michael-skills`](https://github.com/labatvi1992/michael-skills) repository itself. When writing setup guides or docs, do not instruct users to copy these files into their own projects or into a global agent configuration; the reusable assets are the skills in `skills/`.
+`AGENTS.md` (Antigravity and Codex) and `CLAUDE.md` (Claude Code) at the repo root configure agents working on the [`labatvi1992/michael-skills`](https://github.com/labatvi1992/michael-skills) repository itself. When writing setup guides or docs, do not instruct users to copy these files into their own projects or into a global agent configuration; the reusable assets are the skills in `skills/`.
 
 ## Translations
 
@@ -91,7 +92,7 @@ We don't accept translations of the documentation (README, `docs/`) or of skills
 
 ## Testing Hooks
 
-The session-start script (`hooks/session-start.sh`) emits a `SessionStart` hook payload containing the `engineering-skill-discovery` meta-skill. Neither the Claude Code plugin nor the Antigravity plugin wires it by default — both platforms route skills natively, and always-on injection would create two routers for the same task (see [docs/getting-started.md](docs/getting-started.md)) — while the script remains supported for explicit opt-in hook testing. A regression test at `hooks/session-start-test.sh` validates the script's JSON payload — both when `jq` is available and when it isn't.
+The session-start script (`hooks/session-start.sh`) emits a `SessionStart` hook payload containing the `engineering-skill-discovery` meta-skill. None of the plugins wire it by default — Claude Code, Antigravity, and Codex all route skills natively, and always-on injection would create two routers for the same task (see [docs/getting-started.md](docs/getting-started.md)) — while the script remains supported for explicit opt-in Claude Code hook testing. A regression test at `hooks/session-start-test.sh` validates the script's JSON payload — both when `jq` is available and when it isn't.
 
 Run it before opening any PR that touches:
 

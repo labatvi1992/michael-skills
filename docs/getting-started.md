@@ -1,6 +1,6 @@
-# Getting Started with agent-skills
+# Getting Started with michael-skills
 
-agent-skills works with **Claude Code** and **Antigravity**. This guide covers the shared concepts and manual loading patterns. For tool-specific plugin setup, see the [README Quick Start](../README.md#quick-start) and [antigravity-setup.md](antigravity-setup.md). For greenfield vs. established-codebase rollout examples, see the [Adoption Guide](adoption-guide.md).
+michael-skills works with **Claude Code**, **Antigravity**, and **OpenAI Codex**. This guide covers the shared concepts and manual loading patterns. For tool-specific plugin setup, see the [README Quick Start](../README.md#quick-start), [antigravity-setup.md](antigravity-setup.md), and [codex-setup.md](codex-setup.md). For greenfield vs. established-codebase rollout examples, see the [Adoption Guide](adoption-guide.md).
 
 ## How Skills Work
 
@@ -31,7 +31,7 @@ Copy the relevant `SKILL.md` content into your agent's system prompt, rules file
 
 **System prompt:** Paste the skill content at the start of the session.
 
-**Rules file:** Add skill content to your project's rules file (`CLAUDE.md` for Claude Code, `AGENTS.md` for Antigravity).
+**Rules file:** Add skill content to your project's rules file (`CLAUDE.md` for Claude Code, `AGENTS.md` for Antigravity and Codex).
 
 **Conversation:** Reference the skill when giving instructions: "Follow the engineering-test-driven-development process for this change."
 
@@ -39,7 +39,7 @@ Copy the relevant `SKILL.md` content into your agent's system prompt, rules file
 
 If you are pasting skills manually into a rules file without native discovery, start with the `engineering-skill-discovery` skill loaded. It contains a flowchart that maps task types to the appropriate skill.
 
-Because Claude Code and Antigravity already discover and activate installed plugin skills from their descriptions, do not also paste `engineering-skill-discovery` into an always-on `CLAUDE.md` or `AGENTS.md` file when installed as a plugin. That creates two routers for the same task. Let the platform activate installed skills on demand instead.
+Because Claude Code, Antigravity, and Codex already discover and activate installed plugin skills from their descriptions, do not also paste `engineering-skill-discovery` into an always-on `CLAUDE.md` or `AGENTS.md` file when installed as a plugin. That creates two routers for the same task. Let the platform activate installed skills on demand instead.
 
 ### Existing projects need no migration
 
@@ -49,7 +49,7 @@ tasks; they do not require a new repository layout or a one-time conversion of
 existing code.
 
 Do not copy this repository's root `AGENTS.md` or `CLAUDE.md` into the project.
-Those files configure contributors to agent-skills itself. Add only the skills
+Those files configure contributors to michael-skills itself. Add only the skills
 and any project-specific instructions your agent normally reads. For a gradual
 rollout in an established codebase, follow the [Adoption Guide](adoption-guide.md).
 
@@ -182,7 +182,7 @@ The same artifacts are the handoff between sessions. For a small task, run the w
 
 A shell-level "Ralph loop" is harness behavior, not a separate skill workflow. If you use one, restart only after the current task has reached a recorded boundary; on re-entry, read the durable artifacts and repository state before selecting the next pending task. A process exit is not evidence that a task passed, and a restart must not bypass an approval gate. See the `engineering-context-prepare` skill's **Restartable Session Boundaries** section for the handoff checklist.
 
-This doesn't need the `/spec` and `/plan` wrappers — plain requests work directly in Claude Code and Antigravity:
+This doesn't need the `/spec` and `/plan` wrappers — plain requests work directly in Claude Code, Antigravity, and Codex:
 
 > Read SPEC.md, then break it into small verifiable tasks with acceptance criteria and dependency order. Save them to tasks/plan.md and tasks/todo.md. No product code yet — show me the plan first.
 

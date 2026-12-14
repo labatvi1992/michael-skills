@@ -1,0 +1,29 @@
+{
+  "name": "michael-skills",
+  "version": "0.7.0",
+  "description": "Production-grade engineering skills for AI coding agents covering the full software development lifecycle from spec to ship.",
+  "author": {
+    "name": "Michael",
+    "url": "https://github.com/labatvi1992"
+  },
+  "homepage": "https://github.com/labatvi1992/michael-skills",
+  "repository": "https://github.com/labatvi1992/michael-skills",
+  "license": "MIT",
+  "keywords": ["skills", "engineering", "spec", "tdd", "review", "ship"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Michael Skills",
+    "shortDescription": "SDLC skills: spec to ship",
+    "longDescription": "Production-grade engineering skills covering every phase of software development from specification and planning through TDD implementation, review, and launch.",
+    "developerName": "Michael",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Write a spec before coding this feature.",
+      "Review my changes for correctness and security.",
+      "Help me debug this failing test using TDD."
+    ],
+    "websiteURL": "https://github.com/labatvi1992/michael-skills",
+    "supportURL": "https://github.com/labatvi1992/michael-skills/issues"
+  }
+}

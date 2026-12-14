@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * run-evals.js — skill eval runner for agent-skills.
+ * run-evals.js — skill eval runner for michael-skills.
  *
  * Tiers (see evals/README.md):
  *   Tier 2 (default, deterministic, CI-safe):
@@ -451,7 +451,7 @@ function runDeterministic(minRank1) {
 function materializeWorkspace(ev) {
   // Fresh throwaway project dir per eval; fixtures (if any) copied in so the
   // agent has real code to operate on rather than describing what it would do.
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-eval-'));
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-skills-eval-'));
   try {
     return initializeWorkspace(ev, workspace);
   } catch (error) {
@@ -683,7 +683,7 @@ function runBehavioral(skillName, dryRun, { record = false, model, evalId = null
     const base = path.join(RESULTS_DIR, `${skillName}.eval-${ev.id}`);
     clearGradingSlot(base);
     const workspace = kind === 'dialogue'
-      ? fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-dialogue-eval-'))
+      ? fs.mkdtempSync(path.join(os.tmpdir(), 'michael-skills-dialogue-eval-'))
       : materializeWorkspace(ev);
     console.log(`eval ${ev.id}: executing ${kind} eval in ${workspace} ...`);
     // stream-json + verbose captures the full transcript. Execution grading

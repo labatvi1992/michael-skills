@@ -1,6 +1,6 @@
 # Developer Onboarding
 
-This guide is for people working **on** the agent-skills repository itself: contributing skills, fixing docs, improving the eval harness. If you want to *use* the skills in your own projects, you're looking for [getting-started.md](getting-started.md) instead.
+This guide is for people working **on** the michael-skills repository itself: contributing skills, fixing docs, improving the eval harness. If you want to *use* the skills in your own projects, you're looking for [getting-started.md](getting-started.md) instead.
 
 It's a guided tour, not a rulebook. The rules live in [CONTRIBUTING.md](../CONTRIBUTING.md) (contribution workflow), [skill-anatomy.md](skill-anatomy.md) (skill format), and [evals/README.md](../evals/README.md) (eval framework); this document tells you when to read each one and how the pieces fit.
 
@@ -25,7 +25,7 @@ Two structural rules worth internalizing early:
 
 One scope caveat that trips people up: `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on *this repo*. They are not reusable assets and setup guides must never tell users to copy them into their own projects; the reusable assets are the skills.
 
-Note that commands exist in two parallel directories (Claude Code and Antigravity). Touch one and CI checks parity across both, see §3.
+Note that commands exist in two parallel directories (Claude Code and Antigravity), while Codex invokes `$engineering-*` skills directly. Touch one command directory and CI checks parity across both, see §3. Likewise, Codex custom subagents in `.codex/agents/*.toml` are generated from `agents/*.md` by `node scripts/sync-codex-agents.js`, and CI checks parity with `--check`.
 
 ## 2. Local setup
 
@@ -58,8 +58,11 @@ node scripts/validate-skills.js
 # Links from skills to references/ resolve, including #anchor fragments
 node scripts/validate-reference-links.js
 
-# Every plugin manifest carries the same version
+# Every plugin manifest carries the same version (and Codex manifests stay valid)
 node scripts/validate-versions.js
+
+# Codex subagent TOML copies match agents/*.md
+node scripts/sync-codex-agents.js --check
 
 # Command parity and description sync across Claude Code and Antigravity
 node scripts/validate-commands.js
@@ -85,7 +88,7 @@ bash hooks/sdd-cache-test.sh
 bash hooks/simplify-ignore-test.sh
 ```
 
-CI runs this set on Ubuntu, then runs the validators and unit tests again on macOS and Windows, so path handling and line endings get exercised too. Two further jobs need the Claude Code CLI and are not in the block: `claude plugin validate .` checks the marketplace and plugin manifests, and a marketplace install (`claude plugin marketplace add ./`, then `claude plugin install agent-skills@michael-skills --scope user`) proves the plugin installs from a checkout. Run those if you touch `plugin.json`, the `.claude-plugin/` manifests, or anything the install path reads. When the workflow gains a step, this block should gain the same line; if they ever disagree, [the workflow file](../.github/workflows/test-plugin-install.yml) is the source of truth.
+CI runs this set on Ubuntu, then runs the validators and unit tests again on macOS and Windows, so path handling and line endings get exercised too. Two further jobs need the Claude Code CLI and are not in the block: `claude plugin validate .` checks the marketplace and plugin manifests, and a marketplace install (`claude plugin marketplace add ./`, then `claude plugin install michael-skills@michael-skills --scope user`) proves the plugin installs from a checkout. Run those if you touch `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/`, or anything the install path reads. When the workflow gains a step, this block should gain the same line; if they ever disagree, [the workflow file](../.github/workflows/test-plugin-install.yml) is the source of truth.
 
 The three eval tiers are worth understanding even if you never touch the harness, because a red Tier 2 usually means *fix your skill's description*, not the eval: Tier 2 is a lexical approximation of routing (stemmed TF-IDF over descriptions), and its two target failure modes are a description missing the vocabulary users actually say, and an over-broad description that outranks the right skill. The full design, schema, and trust-level rules are in [evals/README.md](../evals/README.md).
 
@@ -118,6 +121,7 @@ One point worth internalizing rather than looking up: when writing trigger promp
 - [ ] Tier 1 green: `node scripts/validate-skills.js`, plus `node scripts/validate-reference-links.js` if you touched a skill that links to `references/`
 - [ ] Tier 2 green the way CI runs it: `node scripts/run-evals.js --min-rank1 95`
 - [ ] Command parity and artifact paths green if you touched any command directory: `node scripts/validate-commands.js` and `node scripts/validate-artifact-paths.js`
+- [ ] Codex subagent parity green if you touched `agents/` or `.codex/agents/`: `node scripts/sync-codex-agents.js --check`
 - [ ] Unit tests green if you touched `scripts/`: `node --test scripts/*-test.js scripts/lib/*-test.js`
 - [ ] Hook tests green if you touched `hooks/` or `engineering-skill-discovery`: `bash hooks/session-start-test.sh`, `bash hooks/sdd-cache-test.sh`, `bash hooks/simplify-ignore-test.sh`
 - [ ] New skill → eval case file present with the minimum trigger/behavioral counts

@@ -45,7 +45,7 @@ let guard;
 const sandboxes = [];
 
 before(() => {
-  scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-floor-guard-test-'));
+  scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-skills-floor-guard-test-'));
   const source = fs.readFileSync(REFERENCE, 'utf8');
   const match = source.match(/```js\n([\s\S]*?)\n```/);
   assert.ok(match, 'engineering-floor-guard.md must contain one fenced js block');
@@ -76,7 +76,7 @@ function git(cwd, ...args) {
 }
 
 function makeRepo() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-floor-guard-fixture-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-skills-floor-guard-fixture-'));
   sandboxes.push(root);
   git(root, 'init', '-q');
   fs.writeFileSync(path.join(root, 'app.js'), 'module.exports = 1;\n');
@@ -284,7 +284,7 @@ test('floor guard: run from a subfolder, an untracked file inside it is named fr
 });
 
 test('floor guard: outside a git work tree exits 2, never 0', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-floor-guard-no-repo-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'michael-skills-floor-guard-no-repo-'));
   sandboxes.push(dir);
   const result = runGuard(dir);
   assert.equal(result.status, 2, result.stderr);

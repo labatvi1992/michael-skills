@@ -1,8 +1,8 @@
-# Agent Skills
+# Michael Skills
 
-**Production-grade engineering skills for Claude Code and Antigravity.**
+**Production-grade engineering skills for Claude Code, Antigravity, and Codex.**
 
-Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so Claude Code and Antigravity follow them consistently across every phase of development.
+Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so Claude Code, Antigravity, and Codex follow them consistently across every phase of development.
 
 ```
   DEFINE         PLAN          BUILD         VERIFY       REVIEW         SHIP
@@ -32,7 +32,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
 | Ship to production | `/ship` | Faster is safer |
 
-In Claude Code these install as plugin commands. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
+In Claude Code these install as plugin commands. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/michael-skills:review`.
 
 Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task is still test-driven and committed individually, and it pauses on failures or risky steps.
 
@@ -42,7 +42,7 @@ Skills also activate automatically based on what you're doing — designing an A
 
 ## Quick Start
 
-Pick your supported platform below (**Claude Code** or **Antigravity CLI**).
+Pick your supported platform below (**Claude Code**, **Antigravity CLI**, or **OpenAI Codex**).
 
 <details>
 <summary><b>Claude Code (recommended)</b></summary>
@@ -51,13 +51,13 @@ Pick your supported platform below (**Claude Code** or **Antigravity CLI**).
 
 ```
 /plugin marketplace add labatvi1992/michael-skills
-/plugin install agent-skills@michael-skills
+/plugin install michael-skills@michael-skills
 ```
 
 > **SSH errors?** The marketplace clones repos via SSH. If you don't have SSH keys set up on GitHub, either [add your SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) or use the full HTTPS URL to force HTTPS cloning during the marketplace-add step:
 > ```bash
 > /plugin marketplace add https://github.com/labatvi1992/michael-skills.git
-> /plugin install agent-skills@michael-skills
+> /plugin install michael-skills@michael-skills
 > ```
 >
 > If `/plugin install` still fails with `git@github.com: Permission denied (publickey)` on Windows or macOS, the recommended workaround is to configure Git once to rewrite GitHub SSH URLs to HTTPS for subprocess clones:
@@ -91,6 +91,30 @@ agy plugin install https://github.com/labatvi1992/michael-skills.git
 git clone https://github.com/labatvi1992/michael-skills.git
 agy plugin install ./michael-skills
 ```
+
+</details>
+
+<details>
+<summary><b>OpenAI Codex (Codex CLI ≥ v0.142.0 / Codex App)</b></summary>
+
+Install as a Codex plugin via the repository marketplace (`.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`), and invoke skills directly with `$engineering-*` (Codex CLI deprecated custom prompts in favor of skills). See [docs/codex-setup.md](docs/codex-setup.md#lifecycle-workflows-and-skill-mapping) for the full command mapping and `.codex/agents/*.toml` subagent setup.
+
+**Install from GitHub:**
+
+```bash
+codex plugin marketplace add labatvi1992/michael-skills
+codex plugin add michael-skills@michael-skills
+```
+
+**Install from a local clone:**
+
+```bash
+git clone https://github.com/labatvi1992/michael-skills.git
+codex plugin marketplace add ./michael-skills
+codex plugin add michael-skills@michael-skills
+```
+
+Requires **Codex CLI `>= v0.142.0`** for repo-root `"./"` plugin resolution (or install via `/plugins` in Codex CLI / **Plugins** in Codex App).
 
 </details>
 
@@ -240,20 +264,21 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (26 skills) | Portable `SKILL.md` workflows used by both Claude Code and Antigravity |
+| Shared workflow core | `skills/` (26 skills) | Portable `SKILL.md` workflows used by Claude Code, Antigravity, and Codex |
 | Shared review material | `agents/` (5 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
 | Claude Code adapter | `.claude/commands/` (10 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
 | Antigravity CLI adapter | `commands/` (10 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
+| OpenAI Codex adapter | `.codex-plugin/`, `.agents/plugins/`, `.codex/agents/` (5 TOMLs) | Codex plugin/marketplace manifests and generated subagent profiles; see [docs/codex-setup.md](docs/codex-setup.md) |
 | Contributor tooling | `scripts/`, `evals/` (26 case files), `.github/workflows/` | Validation, routing evals, and CI |
-| Documentation | `docs/` | Universal guidance and setup guides for Claude Code and Antigravity |
+| Documentation | `docs/` | Universal guidance and setup guides for Claude Code, Antigravity, and Codex |
 
-See the [Quick Start](#quick-start) for installation instructions on Claude Code and Antigravity.
+See the [Quick Start](#quick-start) for installation instructions on Claude Code, Antigravity, and Codex.
 
 ---
 
-## Why Agent Skills?
+## Why Michael Skills?
 
-AI coding agents default to the shortest path - which often means skipping specs, tests, security reviews, and the practices that make software reliable. Agent Skills gives agents structured workflows that enforce the same discipline senior engineers bring to production code.
+AI coding agents default to the shortest path - which often means skipping specs, tests, security reviews, and the practices that make software reliable. Michael Skills gives agents structured workflows that enforce the same discipline senior engineers bring to production code.
 
 Each skill encodes hard-won engineering judgment: *when* to write a spec, *what* to test, *how* to review, and *when* to ship. These aren't generic prompts - they're the kind of opinionated, process-driven workflows that separate production-quality work from prototype-quality work.
 

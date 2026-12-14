@@ -71,8 +71,8 @@ Create a rules file that persists across sessions. This is the highest-leverage 
 [One short example of a well-written component in your style]
 ```
 
-**Equivalent file for Antigravity:**
-- `AGENTS.md` (Antigravity)
+**Equivalent file for Antigravity and Codex:**
+- `AGENTS.md` (Antigravity and Codex)
 
 ### Level 2: Specs and Architecture
 

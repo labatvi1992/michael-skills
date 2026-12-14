@@ -1,16 +1,16 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code and Antigravity) when working with code in this repository.
+This file provides guidance to AI coding agents (Claude Code, Antigravity, and Codex) when working with code in this repository.
 
 > **Scope:** This file configures agents working on the [`labatvi1992/michael-skills`](https://github.com/labatvi1992/michael-skills) repository itself. It is not meant to be copied into other projects or into a global agent configuration; the reusable assets are the skills in `skills/`, not this file.
 
 ## Repository Overview
 
-A collection of production-grade engineering skills for **Claude Code** and **Antigravity**. Skills are packaged instructions and scripts that enforce disciplined senior engineering workflows.
+A collection of production-grade engineering skills for **Claude Code**, **Antigravity**, and **OpenAI Codex**. Skills are packaged instructions and scripts that enforce disciplined senior engineering workflows.
 
 ## Skill Execution Rules
 
-Antigravity and Claude Code follow a **skill-driven execution model** grounded in this repository's `skills/` directory.
+Claude Code, Antigravity, and Codex follow a **skill-driven execution model** grounded in this repository's `skills/` directory.
 
 ### Core Rules
 
@@ -34,7 +34,7 @@ Automatically map user intent to skills:
 
 ### Lifecycle Mapping (Implicit Commands)
 
-When short slash wrappers are not invoked explicitly (or in Antigravity sessions where legacy TOML wrappers are inactive), follow this lifecycle internally:
+When short slash wrappers are not invoked explicitly (or in Antigravity/Codex sessions where wrapper commands are inactive or not used), follow this lifecycle internally:
 
 - DEFINE → `engineering-spec-driven-development`
 - PLAN → `engineering-planning-and-task-breakdown`
@@ -69,8 +69,8 @@ Correct behavior:
 This repo has three composable layers. They have different jobs and should not be confused:
 
 - **Skills** (`skills/<name>/SKILL.md`) — workflows with steps and exit criteria. The *how*. Mandatory hops when an intent matches.
-- **Personas** (`agents/<role>.md`) — roles with a perspective and an output format. The *who*.
-- **Slash commands** (`.claude/commands/*.md` for Claude Code; `commands/*.toml` for Antigravity) — user-facing entry points. The *when*. The orchestration layer.
+- **Personas** (`agents/<role>.md`, synced to `.codex/agents/<role>.toml` for Codex) — roles with a perspective and an output format. The *who*.
+- **Slash commands / entry points** (`.claude/commands/*.md` for Claude Code; `commands/*.toml` for Antigravity; direct `$engineering-*` skill invocations in Codex) — user-facing entry points. The *when*. The orchestration layer.
 
 Composition rule: **the user (or a slash command) is the orchestrator. Personas do not invoke other personas.** A persona may invoke skills.
 
@@ -79,6 +79,8 @@ The only multi-persona orchestration pattern this repo endorses is **parallel fa
 See [docs/agents.md](docs/agents.md) for the decision matrix and [references/engineering-orchestration-patterns.md](references/engineering-orchestration-patterns.md) for the full pattern catalog.
 
 **Claude Code interop:** the personas in `agents/` work as Claude Code subagents (auto-discovered from this plugin's `agents/` directory) and as Agent Teams teammates (referenced by name when spawning). Two platform constraints align with our rules: subagents cannot spawn other subagents, and teams cannot nest. Plugin agents silently ignore the `hooks`, `mcpServers`, and `permissionMode` frontmatter fields.
+
+**Codex interop:** `.codex/agents/*.toml` mirrors `agents/*.md` for OpenAI Codex custom subagents. Never edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js` (CI checks parity via `--check`).
 
 ## Creating a New Skill
 

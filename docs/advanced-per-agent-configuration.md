@@ -1,8 +1,8 @@
 # Advanced per-agent configuration
 
-Skills in this repository are intentionally portable. Every `SKILL.md` keeps its frontmatter limited to the fields the [Agent Skills specification](https://agentskills.io) defines, so the same file works seamlessly across both **Claude Code** and **Antigravity**.
+Skills in this repository are intentionally portable. Every `SKILL.md` keeps its frontmatter limited to the fields the [Agent Skills specification](https://agentskills.io) defines, so the same file works seamlessly across **Claude Code**, **Antigravity**, and **OpenAI Codex**.
 
-Both agents also support extra runtime controls: model routing, tool restrictions, turn limits, execution isolation. These controls are valuable, but they are runtime-specific and do not belong in the shared, portable frontmatter. This document explains which controls each agent supports, where they belong, and how to apply them as an opt-in without breaking portability.
+All three agents also support extra runtime controls: model routing, tool restrictions, turn limits, execution isolation. These controls are valuable, but they are runtime-specific and do not belong in the shared, portable frontmatter. This document explains which controls each agent supports, where they belong, and how to apply them as an opt-in without breaking portability.
 
 This is the canonical reference for per-agent configuration, and it supersedes the earlier approach of adding vendor fields to top-level `SKILL.md` frontmatter. Fields such as `kind`, `model`, `temperature`, `max_turns`, `tools`, and `context` must not appear at the top level of a skill. They belong under `metadata` or in a separate per-agent adapter file, as described below.
 
@@ -39,12 +39,19 @@ Antigravity discovers skills in `skills/` by matching `name` and `description`, 
 - **Model hints and routing metadata** belong under `metadata:` inside `SKILL.md` rather than top-level frontmatter keys.
 - **Sandboxing and permissions** are configured at CLI launch (`agy --sandbox`, see [antigravity-setup.md](antigravity-setup.md#sandbox-mode)) rather than embedded in skill frontmatter.
 
+## OpenAI Codex
+
+Codex discovers skills in `skills/` via `.codex-plugin/plugin.json` using `name` and `description` from `SKILL.md`, then loads the full skill on demand. Runtime orchestration and per-persona controls belong in `.codex/agents/*.toml` (or optional local skill adapters such as `agents/openai.yaml`), never as extra top-level keys in `SKILL.md`.
+
+- **Subagent profiles** live in `.codex/agents/*.toml` and are generated from `agents/*.md` by `node scripts/sync-codex-agents.js`. The shared profiles omit `sandbox_mode` so subagents inherit the active Codex session sandbox policy across all Codex CLI versions; local overrides (such as `model`, `model_reasoning_effort`, or `sandbox_mode`) belong in your own project or `~/.codex/agents/*.toml` copies rather than hand-editing generated repo files.
+- **Model hints and routing metadata** belong under `metadata:` inside `SKILL.md` rather than top-level frontmatter keys.
+
 ## Automating with scripts
 
 Maintaining per-agent metadata by hand across every skill is repetitive, drifts out of sync, and is easy to get wrong. A better approach is to keep a single source of truth and generate the agent-specific output:
 
 - A generator reads a per-skill configuration map (which model, tool allowlist, turn limit, and isolation each skill should use for a given agent).
 - For metadata-style fields, it injects them under the `metadata` key of each `SKILL.md`, keeping the file spec-conformant.
-- For orchestration-style fields, it emits the separate adapter files an agent expects (for example `.claude/agents/*.md` or `.claude/commands/*.md` for Claude Code), leaving `SKILL.md` untouched.
+- For orchestration-style fields, it emits the separate adapter files an agent expects (for example `.claude/agents/*.md` / `.claude/commands/*.md` for Claude Code, or `.codex/agents/*.toml` generated from `agents/*.md` via `scripts/sync-codex-agents.js` for Codex), leaving `SKILL.md` untouched.
 
 Generation also lets the tooling validate **semantics, not just shape**: confirm that a model name is a known model, that a tool name is a real tool, that `max_turns` is a positive integer, and that `temperature` (where still applicable) is a valid number in range. Shape-only checks let invalid values such as `parseInt("1.5")` or `parseFloat("0.2oops")` slip through.

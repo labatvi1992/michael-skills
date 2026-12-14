@@ -1,6 +1,6 @@
-# Using agent-skills with Antigravity CLI (agy)
+# Using michael-skills with Antigravity CLI (agy)
 
-The `agent-skills` package can be installed as a native plugin in the Antigravity CLI (`agy`), giving the agent access to structured workflows and personas.
+The `michael-skills` package can be installed as a native plugin in the Antigravity CLI (`agy`), giving the agent access to structured workflows and personas.
 
 ## Setup
 
@@ -25,9 +25,9 @@ agy plugin install https://github.com/labatvi1992/michael-skills.git
    agy plugin install /path/to/michael-skills
    ```
 
-This will validate the plugin and install it into your global Antigravity configuration directory (`~/.gemini/config/plugins/agent-skills/`).
+This will validate the plugin and install it into your global Antigravity configuration directory (`~/.gemini/config/plugins/michael-skills/`).
 
-> **Note:** on current agy releases the plugin lands under `~/.gemini/config/plugins/`, not the legacy `~/.gemini/antigravity-cli/plugins/` path used by older versions. If you don't see the plugin at the legacy path, check `~/.gemini/config/plugins/agent-skills/` first.
+> **Note:** on current agy releases the plugin lands under `~/.gemini/config/plugins/`, not the legacy `~/.gemini/antigravity-cli/plugins/` path used by older versions. If you don't see the plugin at the legacy path, check `~/.gemini/config/plugins/michael-skills/` first.
 
 Once installed, verify the active plugin:
 ```bash
@@ -42,16 +42,16 @@ Use the native plugin skills directly while that importer limitation applies:
 
 | Intended wrapper | Direct Antigravity invocation | Notes |
 |------------------|-------------------------------|-------|
-| `/spec` | `/agent-skills:engineering-spec-driven-development` | Writes a structured spec before code |
-| `/constraints` | `/agent-skills:engineering-constraint-driven-development` | Defines and enforces the project's quality bar |
-| `/planning` | `/agent-skills:engineering-planning-and-task-breakdown` | Antigravity's built-in `/planning` command is a separate plan-mode control |
-| `/build` | `/agent-skills:engineering-incremental-implementation` | Also invoke `/agent-skills:engineering-test-driven-development`; wrapper-only `/build auto` orchestration is unavailable |
-| `/test` | `/agent-skills:engineering-test-driven-development` | Runs the red-green-refactor workflow |
-| `/review` | `/agent-skills:engineering-code-review-and-quality` | Runs the five-axis review workflow |
-| `/code-simplify` | `/agent-skills:engineering-code-simplification` | Simplifies without changing behavior |
-| `/ship` | `/agent-skills:engineering-shipping-and-launch` | The wrapper's automatic persona fan-out is unavailable; invoke specialist agents separately |
+| `/spec` | `/michael-skills:engineering-spec-driven-development` | Writes a structured spec before code |
+| `/constraints` | `/michael-skills:engineering-constraint-driven-development` | Defines and enforces the project's quality bar |
+| `/planning` | `/michael-skills:engineering-planning-and-task-breakdown` | Antigravity's built-in `/planning` command is a separate plan-mode control |
+| `/build` | `/michael-skills:engineering-incremental-implementation` | Also invoke `/michael-skills:engineering-test-driven-development`; wrapper-only `/build auto` orchestration is unavailable |
+| `/test` | `/michael-skills:engineering-test-driven-development` | Runs the red-green-refactor workflow |
+| `/review` | `/michael-skills:engineering-code-review-and-quality` | Runs the five-axis review workflow |
+| `/code-simplify` | `/michael-skills:engineering-code-simplification` | Simplifies without changing behavior |
+| `/ship` | `/michael-skills:engineering-shipping-and-launch` | The wrapper's automatic persona fan-out is unavailable; invoke specialist agents separately |
 | `/webperf` | Select `engineering-web-performance-auditor` from `/agents` | This workflow is a persona, not a skill |
-| `/a11y` | `/agent-skills:engineering-accessibility` | Audits an interface for WCAG 2.2 AA and remediates the violations found |
+| `/a11y` | `/michael-skills:engineering-accessibility` | Audits an interface for WCAG 2.2 AA and remediates the violations found |
 
 Do not add YAML frontmatter to the TOML files as a workaround. Strict TOML parsers reject leading `---` frontmatter without changing Antigravity's conversion behavior.
 
@@ -72,7 +72,7 @@ To validate that your local plugin is correctly structured and contains all skil
 agy plugin validate /path/to/michael-skills
 ```
 
-Then start a fresh session and type `/agent-skills:` to inspect the namespaced skill catalog. If the validator reports that commands were converted but `/build` returns `No matches`, use the direct invocations above; reinstalling or adding a TOML `name` field does not resolve the known importer limitation.
+Then start a fresh session and type `/michael-skills:` to inspect the namespaced skill catalog. If the validator reports that commands were converted but `/build` returns `No matches`, use the direct invocations above; reinstalling or adding a TOML `name` field does not resolve the known importer limitation.
 
 ---
 
@@ -101,7 +101,7 @@ You can invoke these personas directly within your session or when delegating ta
 ### Project-Specific Enforcements (`AGENTS.md`)
 To enforce strict skill compliance (e.g. requiring a spec or plan before writing code), create a project-specific `AGENTS.md` in the root of your workspace. Describe your project's conventions, test commands, and required skill workflows there.
 
-This repository's root `AGENTS.md` and `CLAUDE.md` configure agents contributing to Agent Skills itself. Do not copy or link them into your project or global agent configuration; the reusable assets are the skills in `skills/`. See [Repo-scoped files](../CONTRIBUTING.md#repo-scoped-files).
+This repository's root `AGENTS.md` and `CLAUDE.md` configure agents contributing to Michael Skills itself. Do not copy or link them into your project or global agent configuration; the reusable assets are the skills in `skills/`. See [Repo-scoped files](../CONTRIBUTING.md#repo-scoped-files).
 
 ### Sandbox Mode
 If you want to run skills or scripts with limited terminal permissions (for safety when running third-party validation tests), launch the CLI with:
