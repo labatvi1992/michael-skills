@@ -40,49 +40,50 @@ afterEach(() => {
   }
 });
 
-test('passes when producers and consumers use the canonical artifact paths', () => {
+test('passes when skills and managed persona share lowercase changelogs artifact paths', () => {
   const root = makeSandbox();
-  writeFile(root, '.claude/commands/spec.md', 'Save the spec as `SPEC.md` in the project root.\n');
-  writeFile(root, '.claude/commands/plan.md', 'Save the plan to `tasks/plan.md` and task list to `tasks/todo.md`.\n');
-  writeFile(root, '.claude/commands/build.md', 'Look for a spec at `SPEC.md`, `docs/SPEC.md`, or under `spec/`. Require `tasks/plan.md`.\n');
-  writeFile(root, 'skills/engineering-spec-driven-development/SKILL.md', 'Save the plan to `tasks/plan.md` and the task list to `tasks/todo.md`.\n');
-  writeFile(root, 'skills/engineering-planning-and-task-breakdown/SKILL.md', 'Save to `tasks/plan.md` and `tasks/todo.md`.\n');
+  writeFile(root, 'skills/engineering-spec-driven-development/SKILL.md', 'Write `changelogs/<yyyymmdd>-<task-name>/spec.md`.\n');
+  writeFile(root, 'skills/engineering-planning-and-task-breakdown/SKILL.md', 'Save `changelogs/<yyyymmdd>-<task-name>/plan.md` and `changelogs/<yyyymmdd>-<task-name>/todo.md`.\n');
+  writeFile(root, 'agents/engineering-leader.md', 'Read `changelogs/<run-id>/spec.md`, `changelogs/<run-id>/plan.md`, and `changelogs/<run-id>/todo.md`.\n');
 
   const result = run(root);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /5 files checked — 0 error\(s\) — PASSED/);
+  assert.match(result.stdout, /3 files checked — 0 error\(s\) — PASSED/);
 });
 
-test('fails when a producer drifts to an unapproved artifact path (the #93 regression)', () => {
+test('rejects legacy root SPEC.md and tasks/ paths as well as unapproved layouts', () => {
   const root = makeSandbox();
-  // Only the producers are changed to the per-feature layout; consumers stay on the old paths.
-  writeFile(root, '.claude/commands/spec.md', 'Save the spec to `docs/features/[feature-name]/spec.md`.\n');
-  writeFile(root, '.claude/commands/plan.md', 'Save the plan to `docs/features/[feature-name]/plan.md`.\n');
-  writeFile(root, '.claude/commands/build.md', 'Require a spec at `SPEC.md` and a plan at `tasks/plan.md`.\n');
+  writeFile(root, 'skills/engineering-spec-driven-development/SKILL.md', 'Save the spec to `SPEC.md` or `docs/features/[feature-name]/spec.md`.\n');
+  writeFile(root, 'skills/engineering-planning-and-task-breakdown/SKILL.md', 'Save the plan to `tasks/plan.md` and `tasks/todo.md`.\n');
+  writeFile(root, 'agents/engineering-leader.md', 'Read `SPEC-change.md` and `docs/SPEC.md`.\n');
 
   const result = run(root);
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /SPEC\.md/);
   assert.match(result.stdout, /docs\/features\/\[feature-name\]\/spec\.md/);
-  assert.match(result.stdout, /docs\/features\/\[feature-name\]\/plan\.md/);
-  assert.match(result.stdout, /error\(s\) — FAILED/);
+  assert.match(result.stdout, /tasks\/plan\.md/);
+  assert.match(result.stdout, /tasks\/todo\.md/);
+  assert.match(result.stdout, /SPEC-change\.md/);
+  assert.match(result.stdout, /docs\/SPEC\.md/);
+  assert.match(result.stdout, /6 error\(s\) — FAILED/);
 });
 
 test('reports the offending file and line number', () => {
   const root = makeSandbox();
-  writeFile(root, '.claude/commands/plan.md', 'Intro line.\nSave the plan to `plan.md` in the root.\n');
+  writeFile(root, 'skills/engineering-planning-and-task-breakdown/SKILL.md', 'Intro line.\nSave the plan to `plan.md` in the root.\n');
 
   const result = run(root);
 
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /\.claude\/commands\/plan\.md/);
+  assert.match(result.stdout, /engineering-planning-and-task-breakdown\/SKILL\.md/);
   assert.match(result.stdout, /L2:/);
 });
 
-test('accepts the docs/SPEC.md alternate spec location', () => {
+test('accepts the lowercase docs/spec.md alternate project spec location', () => {
   const root = makeSandbox();
-  writeFile(root, '.claude/commands/build.md', 'Look for the spec at `docs/SPEC.md`.\n');
+  writeFile(root, 'agents/engineering-leader.md', 'Look for an explicit project spec at `docs/spec.md`.\n');
 
   const result = run(root);
 
@@ -90,12 +91,50 @@ test('accepts the docs/SPEC.md alternate spec location', () => {
   assert.match(result.stdout, /1 files checked — 0 error\(s\) — PASSED/);
 });
 
+test('accepts lowercase capability maps and module specs under changelogs and rejects uppercase or spec/ paths', () => {
+  const root = makeSandbox();
+  writeFile(
+    root,
+    'skills/engineering-spec-driven-development/SKILL.md',
+    'Use `changelogs/<yyyymmdd>-<task-name>/capability-map.md`, `changelogs/<yyyymmdd>-<task-name>/spec-<module>.md`, and `changelogs/20261215-portal/spec-billing.md`.\n' +
+    'Reject legacy or uppercase paths: `spec/SPEC-billing.md`, `spec/capability-map.md`, `changelogs/20261215-portal/SPEC.md`, `changelogs/portal/spec.md`.\n',
+  );
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /L2: spec\/SPEC-billing\.md/);
+  assert.match(result.stdout, /L2: spec\/capability-map\.md/);
+  assert.match(result.stdout, /L2: changelogs\/20261215-portal\/SPEC\.md/);
+  assert.match(result.stdout, /L2: changelogs\/portal\/spec\.md/);
+  assert.match(result.stdout, /4 error\(s\) — FAILED/);
+});
+
+test('guards artifact references in CLAUDE.md, setup guides, and adoption guide', () => {
+  const root = makeSandbox();
+  writeFile(root, 'CLAUDE.md', 'Generate `tasks/plan.md`.\n');
+  writeFile(root, 'docs/getting-started.md', 'Write `SPEC.md`.\n');
+  writeFile(root, 'docs/codex-setup.md', 'Read `changelogs/bad-folder/spec.md`.\n');
+  writeFile(root, 'docs/antigravity-setup.md', 'Read `changelogs/20261215-run/SPEC.md`.\n');
+  writeFile(root, 'docs/adoption-guide.md', 'Read `tasks/todo.md`, then write `specs/[name]/spec.md`.\n');
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /CLAUDE\.md/);
+  assert.match(result.stdout, /docs\/getting-started\.md/);
+  assert.match(result.stdout, /docs\/codex-setup\.md/);
+  assert.match(result.stdout, /docs\/antigravity-setup\.md/);
+  assert.match(result.stdout, /docs\/adoption-guide\.md/);
+  assert.match(result.stdout, /6 error\(s\) — FAILED/);
+});
+
 test('ignores non-artifact markdown references (no false positives)', () => {
   const root = makeSandbox();
   writeFile(
     root,
     'skills/engineering-spec-driven-development/SKILL.md',
-    'See `SKILL.md` and `references/engineering-testing-patterns.md`. Save the plan to `tasks/plan.md`.\n',
+    'See `SKILL.md` and `references/engineering-testing-patterns.md`. Save the plan to `changelogs/<yyyymmdd>-<task-name>/plan.md`.\n',
   );
 
   const result = run(root);
@@ -109,7 +148,7 @@ test('does not mistake the tail of an unrelated filename for an artifact path', 
   writeFile(
     root,
     'skills/engineering-planning-and-task-breakdown/SKILL.md',
-    'Attach `test-plan.md` and `release_todo.md`. Save the plan to `tasks/plan.md`.\n',
+    'Attach `test-plan.md` and `release_todo.md`. Save the plan to `changelogs/<yyyymmdd>-<task-name>/plan.md`.\n',
   );
 
   const result = run(root);
@@ -120,8 +159,7 @@ test('does not mistake the tail of an unrelated filename for an artifact path', 
 
 test('skips guarded files that do not exist', () => {
   const root = makeSandbox();
-  writeFile(root, '.claude/commands/spec.md', 'Save the spec as `SPEC.md`.\n');
-  // No other guarded files present.
+  writeFile(root, 'skills/engineering-spec-driven-development/SKILL.md', 'Save the spec as `changelogs/<yyyymmdd>-<task-name>/spec.md`.\n');
 
   const result = run(root);
 
@@ -129,73 +167,33 @@ test('skips guarded files that do not exist', () => {
   assert.match(result.stdout, /1 files checked — 0 error\(s\) — PASSED/);
 });
 
-// ─── Every command surface is guarded, not only the Claude Code copy ────────
-//
-// The Antigravity TOML command set carries its own prompt bodies, which
-// validate-commands.js deliberately does not compare. A producer can therefore
-// drift on one surface while `.claude/commands/` stays correct, and before
-// these files were guarded that drift merged silently.
-
-test('fails when an Antigravity command drifts while the Claude Code copy stays canonical', () => {
+test('keeps historical files under changelogs outside the active workflow scan', () => {
   const root = makeSandbox();
-  writeFile(root, '.claude/commands/spec.md', 'Save the spec as `SPEC.md` in the project root.\n');
-  writeFile(
-    root,
-    'commands/spec.toml',
-    'description = "Start spec-driven development"\n\nprompt = """\nSave the spec to `docs/features/[feature-name]/spec.md`.\n"""\n',
-  );
-
-  const result = run(root);
-
-  assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /commands\/spec\.toml/);
-  assert.match(result.stdout, /L4: docs\/features\/\[feature-name\]\/spec\.md/);
-  assert.match(result.stdout, /1 error\(s\) — FAILED/);
-});
-
-test('fails when an Antigravity TOML consumer drifts away from the producers', () => {
-  const root = makeSandbox();
-  writeFile(root, 'commands/planning.toml', 'prompt = """\nSave the plan to `tasks/plan.md` and the task list to `tasks/todo.md`.\n"""\n');
-  writeFile(root, 'commands/build.toml', 'prompt = """\nRead the plan from `planning/plan.md` before starting.\n"""\n');
-
-  const result = run(root);
-
-  assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /commands\/build\.toml/);
-  assert.match(result.stdout, /planning\/plan\.md/);
-});
-
-test('passes when both command surfaces agree on the canonical paths', () => {
-  const root = makeSandbox();
-  for (const dir of ['.claude/commands', 'commands']) {
-    const ext = dir === '.claude/commands' ? 'md' : 'toml';
-    const planStem = dir === '.claude/commands' ? 'plan' : 'planning';
-    writeFile(root, `${dir}/spec.${ext}`, 'Save the spec as `SPEC.md`.\n');
-    writeFile(root, `${dir}/${planStem}.${ext}`, 'Save to `tasks/plan.md` and `tasks/todo.md`.\n');
-    writeFile(root, `${dir}/build.${ext}`, 'Require `SPEC.md` or `docs/SPEC.md`, and `tasks/plan.md`.\n');
-  }
+  writeFile(root, 'changelogs/20260101-completed/plan.md', 'Historical task plan referred to `planning/plan.md`.\n');
+  writeFile(root, 'agents/engineering-leader.md', 'Use `changelogs/<yyyymmdd>-<task-name>/spec.md` and `changelogs/<yyyymmdd>-<task-name>/plan.md`.\n');
 
   const result = run(root);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /6 files checked — 0 error\(s\) — PASSED/);
+  assert.match(result.stdout, /1 files checked — 0 error\(s\) — PASSED/);
 });
 
-test('guards the adoption guide doc, which names the artifacts directly', () => {
-  const root = makeSandbox();
-  writeFile(root, 'docs/adoption-guide.md', 'Read `tasks/plan.md`, then write the spec to `specs/[name]/spec.md`.\n');
-
-  const result = run(root);
-
-  assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stdout, /docs\/adoption-guide\.md/);
-  assert.match(result.stdout, /specs\/\[name\]\/spec\.md/);
-});
-
-test('engineering-spec-driven-development saves the capability map and module specs under spec/, not the project root', () => {
+test('engineering-spec-driven-development uses changelogs/<yyyymmdd>-<task-name>/ for capability map and module specs', () => {
   const skill = fs.readFileSync(path.join(__dirname, '..', 'skills', 'engineering-spec-driven-development', 'SKILL.md'), 'utf8');
 
-  assert.match(skill, /spec\/capability-map\.md/);
-  assert.match(skill, /spec\/SPEC-identity\.md/);
+  assert.match(skill, /changelogs\/<yyyymmdd>-<task-name>\/capability-map\.md/);
+  assert.match(skill, /changelogs\/<yyyymmdd>-<task-name>\/spec-identity\.md/);
+  assert.doesNotMatch(skill, /spec\/SPEC-identity\.md/);
   assert.doesNotMatch(skill, /at the project root and each module/);
+});
+
+test('flat changelogs discovery requires explicit run selection and rejects auto-reusing completed runs', () => {
+  const specSkill = fs.readFileSync(path.join(__dirname, '..', 'skills', 'engineering-spec-driven-development', 'SKILL.md'), 'utf8');
+  const leader = fs.readFileSync(path.join(__dirname, '..', 'agents', 'engineering-leader.md'), 'utf8');
+
+  assert.match(specSkill, /changelogs\/<yyyymmdd>-<task-name>\/spec\.md/);
+  assert.match(specSkill, /Status: implemented/);
+  assert.match(leader, /changelogs\/<run-id>\/plan\.md/);
+  assert.match(leader, /Source spec:/);
+  assert.match(leader, /Source plan:/);
 });

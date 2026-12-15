@@ -20,8 +20,8 @@ People often ask how **michael-skills** relates to the two other "skills for cod
 | **Organizing principle** | SDLC **phases** (Define to Ship) behind a meta-skill router | A single disciplined loop: brainstorm, plan, execute, review | A curated toolbox of focused, composable commands |
 | **Catalog size** | 26 skills spanning the whole lifecycle | ~14 skills, deep on the inner build loop | ~30 skills, grouped into engineering / productivity / in-progress / deprecated |
 | **Lifecycle coverage** | Broad: idea refinement, API and UI design, security, performance, CI/CD, observability, deprecation, ADRs, launch | Deep but narrow: TDD, debugging, planning, review, skill authoring | Define and Build heavy: grilling, PRDs, issues, TDD, architecture, bug triage, knowledge management |
-| **Entry points** | Slash commands mapped 1:1 to phases (`/spec` `/plan` `/build` `/test` `/review` `/code-simplify` `/ship`, plus the `/webperf` and `/a11y` specialist audits), with a `/build auto` full-plan mode | Skill-chained pipeline (`brainstorming`, `writing-plans`, `subagent-driven-development`) | Slash commands (`/grill-me`, `/tdd`, `/to-prd`, `/diagnosing-bugs`, `/grill-with-docs`) |
-| **Distinctive mechanisms** | Anti-rationalization tables and Red Flags in every skill; parallel review **personas** in `/ship`; reference checklists; a **three-tier eval framework** in CI | Subagent-driven development with a task reviewer (spec + quality) and a fix loop; git-worktree isolation; skills-that-write-skills, pressure-tested | The **grilling** primitive (one question at a time, design-tree walking); seam-based TDD; explicit user-invoked vs model-invoked split; issue-tracker integration |
+| **Entry points** | Managed runs through `engineering-leader`, with direct skills and specialists for focused work | Skill-chained pipeline (`brainstorming`, `writing-plans`, `subagent-driven-development`) | Slash commands (`/grill-me`, `/tdd`, `/to-prd`, `/diagnosing-bugs`, `/grill-with-docs`) |
+| **Distinctive mechanisms** | Anti-rationalization tables and Red Flags in every skill; parallel specialist reviews for release readiness; reference checklists; a **three-tier eval framework** in CI | Subagent-driven development with a task reviewer (spec + quality) and a fix loop; git-worktree isolation; skills-that-write-skills, pressure-tested | The **grilling** primitive (one question at a time, design-tree walking); seam-based TDD; explicit user-invoked vs model-invoked split; issue-tracker integration |
 | **Quality measurement** | Trigger, routing, and behavioral evals run against the catalog (in-repo, some in CI) | Pressure-testing methodology is core to its philosophy; the eval suite itself now lives in a separate repo | None shipped in-repo |
 | **Tooling reach** | Claude Code, Antigravity CLI, and OpenAI Codex | One of the widest and most actively churned surfaces: Claude Code, Codex, Cursor, Copilot CLI, OpenCode, Kimi, Factory Droid, Antigravity, Pi | Claude Code first, distributed via `npx skills add`; other agents work with varying fidelity |
 | **Governance** | Actively reviews and merges community contributions; every skill ships an eval | Largely solo-authored; a substantial backlog of unmerged community PRs | Solo-authored, self-merged, developed openly in public |
@@ -51,7 +51,7 @@ Its strengths are authenticity and sharpness: this is how one very good engineer
 
 ### michael-skills (this project)
 
-michael-skills organizes the **entire product lifecycle** as skills, with a meta-skill (`engineering-skill-discovery`) that routes a task to the right one. Every skill carries a **Common Rationalizations** table (the excuses an agent makes to skip a step, each rebutted) and **Red Flags**. Slash commands map one-to-one to lifecycle phases; `/build auto` runs a whole approved plan in one pass; and `/ship` fans out review **personas** (`engineering-code-reviewer`, `engineering-security-auditor`, `engineering-test-specialist`, `engineering-web-performance-auditor`) in parallel, then merges them into a go/no-go. It keeps a human checkpoint at each phase, ships seven reference checklists including a Definition of Done, and runs natively on Claude Code, Antigravity CLI, and OpenAI Codex.
+Michael Skills organizes the lifecycle as portable skills. `engineering-leader` applies them across Plan, Do, Check, and Act and records approvals and evidence. For release readiness, the primary session can run code, security, and test reviews in parallel and return a decision and rollback plan.
 
 What is newer, and the current point of difference: a **three-tier eval framework** lives in the repo. Tier 1 checks structure, Tier 2 checks that each skill's description carries the vocabulary users actually say and that no two skills collide on routing (deterministic, runs in CI), and Tier 3 grades an agent's real execution trace against per-skill expectations. Neither of the other two ships that kind of in-repo, catalog-wide measurement today. The honest trade-off in the other direction: michael-skills has less of a single opinionated "run" than Superpowers, and none of the three has yet solved durable cross-session memory well.
 
@@ -87,7 +87,7 @@ The at-a-glance table tells you how they are shaped. This is how to choose in pr
 
 - **Breadth of coverage** (security, performance, CI/CD, observability, launch): michael-skills is the clear pick; the others are inner-loop focused.
 - **Autonomy over a long run**: Superpowers, by design.
-- **Low ceremony on small changes**: Pocock's toolkit is lightest; michael-skills offers a middle gear (a small change can skip straight to `/test` and `/review`); Superpowers is the most process-heavy.
+- **Low ceremony on small changes**: Pocock's toolkit is lightest; michael-skills offers a middle gear (a small change can use the testing and review skills directly); Superpowers is the most process-heavy.
 - **Confidence that the skills themselves work**: michael-skills is the only one with catalog-wide evals in the repo, so a description or routing regression fails CI rather than surfacing as a mysterious "why didn't the skill fire" later.
 - **Requirements interrogation**: Pocock's grilling is the reference implementation; michael-skills' `engineering-interview-me` is close in spirit and gaining an opt-in collaborative mode.
 - **Platform spread**: michael-skills focuses on native Claude Code, Antigravity, and Codex integration; Superpowers targets many hosts; Pocock is happiest on Claude Code.
@@ -95,11 +95,11 @@ The at-a-glance table tells you how they are shaped. This is how to choose in pr
 
 ### Concrete scenarios
 
-- *"Ship a new endpoint with auth, tests, and a security pass before merge."* michael-skills: `/spec` to `/ship`, with the engineering-security-auditor and engineering-test-specialist personas fanning out at the end.
+- *"Ship a new endpoint with auth, tests, and a security pass before merge."* michael-skills: run the change with `engineering-leader` and request specialist release reviews in the primary session.
 - *"Refactor a gnarly subsystem overnight and review it in the morning."* Superpowers: hand it the plan, let subagent-driven development and the task reviewer run.
 - *"I have a vague idea and keep letting the agent guess the requirements."* Pocock's `grill-me` (or michael-skills' `engineering-interview-me`) to pin down intent before any code.
 - *"Fix one clear bug, test-first."* Any of them; reach for the lightest one you already have installed.
-- *"Standardize how a team of engineers uses agents across a repo."* michael-skills: the phase commands, personas, and shared checklists give a team a common vocabulary, and the evals keep custom skills honest.
+- *"Standardize how a team of engineers uses agents across a repo."* michael-skills: the managed workflow, personas, and shared checklists give a team a common vocabulary, and the evals keep custom skills honest.
 - *"Roll my own skills and know they trigger correctly."* michael-skills, and borrow Superpowers' pressure-testing discipline for the ones that must not be rationalized away.
 
 ### Solo vs. team

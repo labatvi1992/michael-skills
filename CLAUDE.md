@@ -8,13 +8,10 @@ This is the michael-skills project — a collection of production-grade engineer
 
 ```
 skills/           → Core skills (SKILL.md per directory)
-agents/           → Reusable agent personas (engineering-code-reviewer, engineering-test-specialist, engineering-security-auditor, engineering-web-performance-auditor, engineering-accessibility-auditor)
+agents/           → Managed workflow and specialist personas (native for Claude/Antigravity; Codex source)
 hooks/            → Session lifecycle hooks (Claude Code)
-.claude/commands/ → Claude Code slash commands (/spec, /plan, /build, /test, /review, /code-simplify, /ship; plus /webperf and /a11y)
-commands/         → Antigravity command definitions (TOML)
 .codex-plugin/    → Codex plugin manifest
 .agents/plugins/  → Codex marketplace catalog
-.codex/agents/    → Generated Codex subagent TOMLs (synced from agents/*.md)
 references/       → Supplementary checklists (testing, performance, security, accessibility, observability)
 evals/            → Skill eval cases + framework (see evals/README.md)
 docs/             → Setup guides for Claude Code, Antigravity, and Codex
@@ -42,12 +39,15 @@ docs/             → Setup guides for Claude Code, Antigravity, and Codex
 
 Before adding a new skill or significantly reworking an existing one, run the pre-flight checks in [CONTRIBUTING.md](CONTRIBUTING.md#before-proposing-a-new-skill): search the catalog, check open PRs, confirm the idea fits [docs/skill-anatomy.md](docs/skill-anatomy.md), and justify the gap. Prefer extending an existing skill over adding a near-duplicate. CONTRIBUTING.md is the single source of truth for this workflow; do not restate its checklist here or elsewhere, link to it.
 
-## Commands
+## Workflow
 
-- `npm test` — Not applicable (this is a documentation project)
-- Validate: Check that all SKILL.md files have valid YAML frontmatter with name and description
-- Codex subagents: `node scripts/sync-codex-agents.js --check` — verify `.codex/agents/*.toml` matches `agents/*.md`
-- Evals: `node scripts/run-evals.js` — trigger/routing evals for every skill (CI); `--behavioral <skill>` for graded runs
+Invoke `engineering-leader` explicitly for a managed start or resume. Use the matching skill for a focused request. The primary session handles release readiness with `engineering-shipping-and-launch` and invokes specialist personas when applicable.
+
+The canonical active and historical artifact paths live together under `changelogs/<yyyymmdd>-<task-name>/` (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`, and `changelogs/<yyyymmdd>-<task-name>/workflow.md`). For Phase 0 module decomposition, keep `changelogs/<yyyymmdd>-<task-name>/capability-map.md` and `changelogs/<yyyymmdd>-<task-name>/spec-<module>.md` in the same run directory; a project may explicitly configure `docs/spec.md`, an external spec tool, or an external tracker instead of `changelogs/<yyyymmdd>-<task-name>/todo.md`. [Managed workflow](docs/getting-started.md#managed-workflow) · [Artifact handoff](docs/getting-started.md#working-across-sessions)
+
+## Repository Verification
+
+The [workflow evaluation](evals/workflow/README.md) lists the CI commands and lifecycle scenarios. Run `node --test scripts/*-test.js scripts/lib/*-test.js` for the Node regression suite.
 
 ## Pull Requests
 
@@ -63,4 +63,4 @@ PRs target the upstream repository's default branch. In a typical fork setup the
 - Always: Check the upstream repo's open PRs and issues for overlap before opening a new PR
 - Never: Add skills that are vague advice instead of actionable processes
 - Never: Duplicate content between skills — reference other skills instead. The one exception: the copies in `skills/<name>/references/shared/` are generated from the root `references/` by `node scripts/sync-shared-references.js` and are never edited or deleted by hand
-- Never: Edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js`
+- Never: Commit generated `.codex/agents/*.toml` duplicates — edit `agents/*.md`, check conversion with `node scripts/sync-agents.js --verify`, and generate on demand via `node scripts/sync-agents.js [--out <dir>]`

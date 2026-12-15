@@ -62,7 +62,14 @@ Build order: identity → billing, notifications → reporting
 
 **The map is gated like every phase.** The human reviews module boundaries, dependency direction, and build order before any module spec is written. Getting the map wrong is expensive; reviewing ten lines is not.
 
-**Then recurse per module.** Run Specify → Plan → Tasks → Implement for each module in dependency order. Each module gets its own spec, scoped to that module's objective, boundaries, and success criteria. Save the approved map as `spec/capability-map.md` and each module's spec alongside it in `spec/`, named by module id (`spec/SPEC-identity.md`, `spec/SPEC-billing.md`) — `/build` already accepts specs under `spec/`, and the root stays uncluttered — the map, not filename guessing, is the index of what exists.
+**Then recurse per module.** Run Specify → Plan → Tasks → Implement for each module in dependency order. Each module gets its own spec, scoped to that module's objective, boundaries, and success criteria. Allocate one run directory `changelogs/<yyyymmdd>-<task-name>/`, save the approved map as `changelogs/<yyyymmdd>-<task-name>/capability-map.md`, and save each module's spec alongside it named by module id (`changelogs/<yyyymmdd>-<task-name>/spec-identity.md`, `changelogs/<yyyymmdd>-<task-name>/spec-billing.md`). Use the map to select the active module and spec.
+
+### Selecting a Spec Path
+
+- Allocate a fresh flat run directory `changelogs/<yyyymmdd>-<task-name>/` (using the project's local date and lowercase kebab-case slug) and write `changelogs/<yyyymmdd>-<task-name>/spec.md`. Keep `changelogs/` flat without `active/` or `archive/` subdirectories.
+- Use `changelogs/<yyyymmdd>-<task-name>/spec-<module>.md` for a module in an approved `changelogs/<yyyymmdd>-<task-name>/capability-map.md`. Follow that map's dependency order and module ID.
+- Honor the project's designated external specification system or an explicitly configured path such as `docs/spec.md`. Record the exact selected reference in the plan's `Source spec:` field. If several candidates fit, ask which spec to use before editing any of them.
+- Treat runs under `changelogs/` whose `workflow.md` ended in `Act/completed` or `Act/cancelled` — or whose run spec declares `Status: implemented` with zero unchecked tasks in its checklist — as completed history. Never auto-reuse a completed run for new work; start a new dated run directory instead, and require an explicit run ID when resuming or revising an existing run.
 
 ### Phase 1: Specify
 
@@ -153,7 +160,7 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 **External spec tools:** This workflow is format-agnostic. If the project
 already uses OpenSpec or another specification system, keep that system's
 artifact format and storage conventions instead of creating a duplicate
-`SPEC.md`. This skill owns the clarification, content, and approval gates; the
+`changelogs/<yyyymmdd>-<task-name>/spec.md`. This skill owns the clarification, content, and approval gates; the
 external tool owns how the approved spec is represented.
 
 **Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:
@@ -188,7 +195,7 @@ With the validated spec, generate a technical implementation plan:
 
 > Follow `engineering-planning-and-task-breakdown` for the dependency-graph mapping and vertical-slicing mechanics behind these steps; it is the canonical source. The bullets above are a lightweight summary; if they ever diverge, `engineering-planning-and-task-breakdown` takes precedence.
 >
-> **Output convention:** Save the plan to `tasks/plan.md` and record the task list in the task list target defined by `engineering-planning-and-task-breakdown` (default `tasks/todo.md`; projects may designate an external tracker instead). Create `tasks/` if it does not exist. Downstream commands (`/build`, etc.) expect these defaults.
+> **Output convention:** Save the plan to `changelogs/<yyyymmdd>-<task-name>/plan.md` inside the spec's run directory and record the task list in the target defined by `engineering-planning-and-task-breakdown` (default `changelogs/<yyyymmdd>-<task-name>/todo.md`; projects may designate an external tracker). Keep all artifacts for one run in the same `changelogs/<yyyymmdd>-<task-name>/` directory and pass these references to the implementation workflow.
 
 The plan should be reviewable: the human should be able to read it and say "yes, that's the right approach" or "no, change X."
 
@@ -260,9 +267,9 @@ Status: proposed
 [Only deltas from the original spec's boundaries; everything else inherits.]
 ```
 
-Save it alongside the original (e.g. `SPEC-postgres-migration.md` next to `SPEC.md`) and run it through the same gated workflow: human review, then plan, tasks, implement. Downstream commands know this convention — `/build auto` accepts a root-level `SPEC-<change>.md` as the spec for a follow-up change and treats it as a planning artifact in its clean-baseline check. Keep one change per delta spec — that keeps each plan/build cycle small and reviewable.
+Save it in a new dated run directory (e.g. `changelogs/<yyyymmdd>-<task-name>/spec.md`) and run it through the same gated workflow: human review, then plan, tasks, implement. Bind the approved delta to `changelogs/<yyyymmdd>-<task-name>/plan.md` before starting implementation. Keep one change per delta spec so the plan and implementation stay reviewable.
 
-After the change ships, fold the outcome into the original spec (per Keeping the Spec Alive) so it stays the source of truth for what exists, and mark the delta implemented by changing its `Status:` line to `Status: implemented`. The original spec always describes the current system; delta specs describe transitions.
+After the change ships, update any project-designated baseline spec (such as `docs/spec.md` or an external spec system) if the project maintains one, and mark the delta implemented by changing its `Status:` line to `Status: implemented`. Completed run directories stay in `changelogs/` as permanent history and evaluation records without moving files.
 
 ## Common Rationalizations
 

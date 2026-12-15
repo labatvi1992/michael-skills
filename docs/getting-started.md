@@ -109,37 +109,43 @@ The `agents/` directory contains pre-configured agent personas:
 
 | Agent | Purpose |
 |-------|---------|
+| `engineering-leader.md` | Managed Plan, Do, Check, and Act with a resumable journal |
 | `engineering-code-reviewer.md` | Five-axis code review |
 | `engineering-test-specialist.md` | Test strategy and writing |
 | `engineering-security-auditor.md` | Vulnerability detection |
-| `engineering-web-performance-auditor.md` | Core Web Vitals & performance audit (via `/webperf`) |
-| `engineering-accessibility-auditor.md` | WCAG 2.2 AA conformance audit (via `/a11y`) |
+| `engineering-web-performance-auditor.md` | Core Web Vitals & performance audit |
+| `engineering-accessibility-auditor.md` | WCAG 2.2 AA conformance audit |
 
 Load an agent definition when you need specialized review. For example, ask your coding agent to "review this change using the engineering-code-reviewer agent persona" and provide the agent definition.
 
-## Using Commands
+## Managed Workflow
 
-The `.claude/commands/` directory contains slash commands for Claude Code:
+Use `engineering-leader` to start or resume one change. It requires a Git checkout with an initial commit, Node.js 24, and access to `scripts/workflow-journal.js` from the installed or cloned pack. When the helper is outside the checkout, give the primary session its absolute path. Keep one active managed run per checkout.
 
-| Command | Skill Invoked |
-|---------|---------------|
-| `/spec` | engineering-spec-driven-development |
-| `/constraints` | engineering-constraint-driven-development |
-| `/plan` | engineering-planning-and-task-breakdown |
-| `/build` | engineering-incremental-implementation + engineering-test-driven-development |
-| `/build auto` | engineering-planning-and-task-breakdown → engineering-incremental-implementation + engineering-test-driven-development (whole plan, one approval) |
-| `/test` | engineering-test-driven-development |
-| `/review` | engineering-code-review-and-quality |
-| `/code-simplify` | engineering-code-simplification |
-| `/ship` | engineering-shipping-and-launch |
-| `/webperf` | engineering-web-performance-auditor (specialist agent, web apps only) |
-| `/a11y` | engineering-accessibility + engineering-accessibility-auditor (specialist audit, interfaces only) |
+In Claude Code, ask the primary session to invoke the plugin's `engineering-leader`. In Antigravity and Codex, use the persona setup for that host. If the host cannot invoke the persona, ask the primary session to read `agents/engineering-leader.md` from the pack and apply it directly. [Antigravity setup](antigravity-setup.md#managed-workflow) · [Codex setup](codex-setup.md#managed-workflow)
 
-> **Note:** When installed as a Claude Code plugin you may see a warning like
-> _"Default commands/ folder is ignored because the manifest sets 'commands'"_.
-> This is expected. The root `commands/` directory belongs to the Antigravity CLI
-> and is intentionally separate from `.claude/commands/`. All Claude Code slash
-> commands load correctly from `.claude/commands/`; the warning is cosmetic.
+Start with "Use `engineering-leader` to start `trim-label` and define the acceptance criteria." It records the run ID and all run artifacts under `changelogs/<yyyymmdd>-<task-name>/` (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`, and `changelogs/<yyyymmdd>-<task-name>/workflow.md`). Approve the identified spec and plan when ready. To start a new session, say "Resume `20261215-trim-label` with `engineering-leader`." Use the original run date and slug. If the journal or an approved artifact has changed, review the reported conflict before continuing.
+
+The run records tests, review evidence, and an improvement to evaluate on the next cycle. If you ask for release readiness, the primary session applies `engineering-shipping-and-launch` and passes its decision back to the managed run. [Workflow scorecard](../evals/workflow/README.md)
+
+## Migrate from Slash-Command Wrappers
+
+Use the managed persona for a change you want to carry across phases. For focused work, request the named skill or specialist in the primary session.
+
+| Former wrapper | Replacement |
+|----------------|-------------|
+| `/spec` | Start a managed run, or use `engineering-spec-driven-development` for the specification alone. |
+| `/plan`, Antigravity wrapper `/planning` | Continue the run into Plan, or use `engineering-planning-and-task-breakdown` directly. |
+| `/build`, `/build auto` | Ask `engineering-leader` for the next verified task or the full approved spec-driven plan. |
+| `/test` | Use `engineering-test-driven-development`. |
+| `/constraints` | Use `engineering-constraint-driven-development`. |
+| `/review` | Use `engineering-code-review-and-quality`. For a separate perspective, request `engineering-code-reviewer`. |
+| `/code-simplify` | Use `engineering-code-simplification`. |
+| `/ship` | Request a release-readiness decision in the primary session with `engineering-shipping-and-launch`. |
+| `/webperf` | Request `engineering-web-performance-auditor` and provide relevant pages and measurement artifacts. |
+| `/a11y` | Request `engineering-accessibility-auditor` and apply `engineering-accessibility` for remediation. |
+
+After updating the pack, start a fresh session and confirm that the expected skill or persona is discoverable. For a managed run already in progress, provide the original run ID in the new session.
 
 ## Using References
 
@@ -159,18 +165,18 @@ Load a reference when you need detailed patterns beyond what the skill covers.
 
 ## Spec and task artifacts
 
-The `/spec` and `/plan` commands create working artifacts (`SPEC.md`, `tasks/plan.md`, `tasks/todo.md`). Treat them as **living documents** while the work is in progress:
+The spec and planning skills create all working artifacts for a task inside a single flat run directory (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`). Keep `changelogs/` flat as the single source of truth from start to finish:
 
-- Keep them in version control during development so the human and the agent have a shared source of truth.
-- Update them when scope or decisions change.
-- If your repo doesn’t want these files long‑term, delete them before merge or add the folder to `.gitignore` — the workflow doesn’t require them to be permanent.
+- Keep each run directory in version control during development so the human and the agent share one source of truth.
+- Update the run's files when scope or decisions change.
+- Leave completed run directories in place under `changelogs/` (`Act/completed`, or `Status: implemented` with zero unchecked tasks) as permanent history and process-evaluation records without moving files.
 
 ### Working across sessions
 
-The same artifacts are the handoff between sessions. For a small task, run the whole lifecycle in one session. For anything non-trivial, a fresh session per phase (spec → plan → build → review) keeps context focused — what carries the work forward is the approved files, not the conversation:
+The same run artifacts are the handoff between sessions. For a small task, run the whole lifecycle in one session. For anything non-trivial, a fresh session per phase (spec → plan → build → review) keeps context focused — what carries the work forward is the approved files in `changelogs/<yyyymmdd>-<task-name>/`, not the conversation:
 
-- the spec — `SPEC.md`, or wherever your spec actually lives
-- `tasks/plan.md` and `tasks/todo.md` — or the external tracker the plan identifies, if you use one
+- the spec — `changelogs/<yyyymmdd>-<task-name>/spec.md` (or your project's configured `docs/spec.md` or external spec tool)
+- `changelogs/<yyyymmdd>-<task-name>/plan.md` and `changelogs/<yyyymmdd>-<task-name>/todo.md` — or the external tracker the plan identifies, if you use one
 
 **Before switching**, make sure those files reflect the decisions that still apply, the scope you approved, the questions still open, the next task, and the current verification state (which tests ran, against what).
 
@@ -178,15 +184,15 @@ The same artifacts are the handoff between sessions. For a small task, run the w
 
 #### Task-boundary restarts and Ralph loops
 
-`/build auto` can run the whole approved plan in one session. It does not require or perform a fresh process per task. Its per-task status updates, verification results, and commits make each completed task a restartable boundary, so a capable external harness may exit and resume there without depending on chat history.
+`engineering-leader` can run the whole approved spec-driven plan in one session. It does not require or perform a fresh process per task. Its per-task status updates, verification results, and commits make each completed task a restartable boundary, so a capable external harness may exit and resume there without depending on chat history.
 
 A shell-level "Ralph loop" is harness behavior, not a separate skill workflow. If you use one, restart only after the current task has reached a recorded boundary; on re-entry, read the durable artifacts and repository state before selecting the next pending task. A process exit is not evidence that a task passed, and a restart must not bypass an approval gate. See the `engineering-context-prepare` skill's **Restartable Session Boundaries** section for the handoff checklist.
 
-This doesn't need the `/spec` and `/plan` wrappers — plain requests work directly in Claude Code, Antigravity, and Codex:
+Use a plain request in Claude Code, Antigravity, or Codex when you need only a planning or handoff step.
 
-> Read SPEC.md, then break it into small verifiable tasks with acceptance criteria and dependency order. Save them to tasks/plan.md and tasks/todo.md. No product code yet — show me the plan first.
+> Read `changelogs/20261215-trim-label/spec.md`, then break it into small verifiable tasks with acceptance criteria and dependency order. Save them to `changelogs/20261215-trim-label/plan.md` and `changelogs/20261215-trim-label/todo.md`. No product code yet — show me the plan first.
 
-> Read SPEC.md, tasks/plan.md and tasks/todo.md, then check where things actually stand — `git status`, plus re-running whatever checks the recorded verification state no longer covers. Tell me the next unchecked task and anything still open, then stop: I'll confirm the scope before you start it. If the plan looks incomplete, say what's missing rather than rewriting it.
+> Read `changelogs/20261215-trim-label/spec.md`, `changelogs/20261215-trim-label/plan.md`, and `changelogs/20261215-trim-label/todo.md`, then check where things actually stand — `git status`, plus re-running whatever checks the recorded verification state no longer covers. Tell me the next unchecked task and anything still open, then stop: I'll confirm the scope before you start it. If the plan looks incomplete, say what's missing rather than rewriting it.
 
 ## Tips
 

@@ -32,9 +32,9 @@ Automatically map user intent to skills:
 - UI work → `engineering-frontend-ui`
 - Accessibility audit / a11y review → `engineering-accessibility`
 
-### Lifecycle Mapping (Implicit Commands)
+### Lifecycle Mapping
 
-When short slash wrappers are not invoked explicitly (or in Antigravity/Codex sessions where wrapper commands are inactive or not used), follow this lifecycle internally:
+Use this lifecycle when applying skills directly or through a managed run.
 
 - DEFINE → `engineering-spec-driven-development`
 - PLAN → `engineering-planning-and-task-breakdown`
@@ -64,23 +64,18 @@ Correct behavior:
 
 - Always check for and apply matching skills first
 
-## Orchestration: Personas, Skills, and Commands
+## Orchestration: Personas and Skills
 
-This repo has three composable layers. They have different jobs and should not be confused:
+- **Skills** (`skills/<name>/SKILL.md`) define workflows with steps and exit criteria. Apply the matching skill for a direct request or as part of a persona's work.
+- **Personas** (`agents/<role>.md`, convertible on demand to Codex TOML via `scripts/sync-agents.js`) define a role and output contract. The user or primary session invokes the appropriate persona.
 
-- **Skills** (`skills/<name>/SKILL.md`) — workflows with steps and exit criteria. The *how*. Mandatory hops when an intent matches.
-- **Personas** (`agents/<role>.md`, synced to `.codex/agents/<role>.toml` for Codex) — roles with a perspective and an output format. The *who*.
-- **Slash commands / entry points** (`.claude/commands/*.md` for Claude Code; `commands/*.toml` for Antigravity; direct `$engineering-*` skill invocations in Codex) — user-facing entry points. The *when*. The orchestration layer.
-
-Composition rule: **the user (or a slash command) is the orchestrator. Personas do not invoke other personas.** A persona may invoke skills.
-
-The only multi-persona orchestration pattern this repo endorses is **parallel fan-out with a merge step** — used by `/ship` to run `engineering-code-reviewer`, `engineering-security-auditor`, and `engineering-test-specialist` concurrently and synthesize their reports. Do not build a "router" persona that decides which other persona to call; that's the job of slash commands and intent mapping.
+Use `engineering-leader` for an explicit managed start or resume. It applies the existing lifecycle skills and owns the run journal. The user or primary session handles approvals. For release readiness, the primary session applies `engineering-shipping-and-launch` and owns parallel specialist dispatch and synthesis. Personas do not invoke other personas.
 
 See [docs/agents.md](docs/agents.md) for the decision matrix and [references/engineering-orchestration-patterns.md](references/engineering-orchestration-patterns.md) for the full pattern catalog.
 
 **Claude Code interop:** the personas in `agents/` work as Claude Code subagents (auto-discovered from this plugin's `agents/` directory) and as Agent Teams teammates (referenced by name when spawning). Two platform constraints align with our rules: subagents cannot spawn other subagents, and teams cannot nest. Plugin agents silently ignore the `hooks`, `mcpServers`, and `permissionMode` frontmatter fields.
 
-**Codex interop:** `.codex/agents/*.toml` mirrors `agents/*.md` for OpenAI Codex custom subagents. Never edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js` (CI checks parity via `--check`).
+**Codex interop:** `agents/*.md` is the sole tracked source of truth (Claude Code and Antigravity plugins consume it directly; `.codex/agents/` is gitignored and not committed). Generate Codex `.toml` subagents on demand with `node scripts/sync-agents.js` (or export elsewhere with `--out <dir>`) and run `node scripts/sync-agents.js --verify` before committing changes to `agents/` (CI checks `--verify` and temp-dir TOML parsing).
 
 ## Creating a New Skill
 

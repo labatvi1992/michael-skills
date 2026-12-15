@@ -98,5 +98,5 @@ Categorize every finding, using the same severity labels as the `engineering-cod
 ## Composition
 
 - **Invoke directly when:** the user asks for a review of a specific change, file, or PR.
-- **Invoke via:** `/ship` (parallel fan-out alongside `engineering-security-auditor` and `engineering-test-specialist`). `/review` runs the `engineering-code-review-and-quality` skill in the main session and does not spawn this persona.
-- **Do not invoke from another persona.** If you find yourself wanting to delegate to `engineering-security-auditor` or `engineering-test-specialist`, surface that as a recommendation in your report instead — orchestration belongs to slash commands, not personas. See [docs/agents.md](../docs/agents.md).
+- **Release readiness:** The primary session may request this perspective alongside the security and test reviews through `engineering-shipping-and-launch`.
+- Surface findings that warrant deeper review in your report. The user or primary session can request the follow-up. See [docs/agents.md](../docs/agents.md).

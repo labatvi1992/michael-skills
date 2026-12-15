@@ -30,7 +30,7 @@ Before writing any code, operate in read-only mode:
 - Map dependencies between components
 - Note risks and unknowns
 
-**Do NOT write code during planning.** The output is a plan document saved to `tasks/plan.md` and a task list recorded in the task list target (see Output Files; default `tasks/todo.md`), not implementation.
+**Do NOT write code during planning.** The output is a plan document saved to `changelogs/<yyyymmdd>-<task-name>/plan.md` and a task list recorded in the task list target (see Output Files; default `changelogs/<yyyymmdd>-<task-name>/todo.md`), not implementation.
 
 ### Step 2: Identify the Dependency Graph
 
@@ -142,15 +142,16 @@ If a task is L or larger, it should be broken into smaller tasks. An agent perfo
 
 ## Output Files
 
-- **Plan document:** Save the implementation plan to `tasks/plan.md`. This is always a markdown file — design decisions, risks, and open questions don't map cleanly onto individual tracker issues.
+- **Run directory:** Keep all working artifacts for one task under one flat `changelogs/<yyyymmdd>-<task-name>/` directory (`YYYYMMDD` in project local timezone, lowercase kebab-case slug). Reuse the spec's run directory when a local spec already lives under `changelogs/`; otherwise allocate a fresh dated run directory.
+- **Plan document:** Save the implementation plan to `changelogs/<yyyymmdd>-<task-name>/plan.md`. Record `Source spec: <repo-relative-path>` near the top for a local spec (e.g. `changelogs/<yyyymmdd>-<task-name>/spec.md` or `docs/spec.md`). Use the selected revision or versioned record for an external spec system if the project uses one. Omit the field only for an explicitly spec-free plan. If several specs fit the task, resolve the selection before writing the plan.
 - **Task list:** Record each task in the **task list target** (defined below).
 
-Create the `tasks/` directory if it does not exist.
+Create the `changelogs/<yyyymmdd>-<task-name>/` directory if it does not exist. Keep `changelogs/` flat without `active/` or `archive/` subdirectories.
 
-**Never overwrite an incomplete plan.** Before writing `tasks/plan.md` or `tasks/todo.md`, check whether they already exist and still contain unchecked tasks:
+**Never overwrite an incomplete or historical run.** Before writing `changelogs/<yyyymmdd>-<task-name>/plan.md` or `changelogs/<yyyymmdd>-<task-name>/todo.md`, check whether that run directory already exists:
 
-- Same work being replanned (the user asked to revise or extend this plan) → update the existing files in place.
-- Different work → **stop and ask.** The unchecked tasks may be mid-build in another session. Do not delete, overwrite, or rename the existing files on your own; present the conflict and let the user decide (finish the old plan first, explicitly discard it, or tell you where the new plan should go).
+- Same work being replanned or resumed (the user explicitly identified this run ID to revise or extend) → update the existing files in place.
+- Different or completed work → **stop and ask** (or allocate a distinct dated run ID for new work). Never overwrite, rename, or silently resume an unrelated or completed run directory.
 
 The same rule applies to an external task list target: never bulk-close or delete another plan's open tracker items to make room for new ones.
 
@@ -158,17 +159,17 @@ The same rule applies to an external task list target: never bulk-close or delet
 
 The task list target is where tasks and checkpoints are recorded. It is defined once, here; every other reference in this skill defers to it.
 
-- **Default: a checklist-style markdown file at `tasks/todo.md`.** This is the convention the `/build` command and other downstream tooling expect. Use it unless the project says otherwise.
-- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of writing `tasks/todo.md`. Map the Step 4 structure onto the tracker's fields: acceptance criteria and verification steps in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan document if the tracker has no natural equivalent.
+- **Default: a checklist-style markdown file at `changelogs/<yyyymmdd>-<task-name>/todo.md`.** Add `Source plan: changelogs/<yyyymmdd>-<task-name>/plan.md` near the top. Use this file unless the project designates another target.
+- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of writing `changelogs/<yyyymmdd>-<task-name>/todo.md`. Map the Step 4 structure onto the tracker's fields: acceptance criteria and verification steps in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan document if the tracker has no natural equivalent.
 
-When using an external tracker, note it in `tasks/plan.md` (e.g. "Tasks tracked in Linear project FOO") so downstream steps and future sessions know where to look, and keep the plan document's Task List section as an ordered index of tracker item IDs or links rather than a duplicate checklist.
+When using an external tracker, note it in `changelogs/<yyyymmdd>-<task-name>/plan.md` (e.g. "Tasks tracked in Linear project FOO") so downstream steps and future sessions know where to look, and keep the plan document's Task List section as an ordered index of tracker item IDs or links rather than a duplicate checklist.
 
 ## Plan Document Template
 
 ```markdown
 # Implementation Plan: [Feature/Project Name]
 
-Source spec: [path to the spec this plan was generated from, e.g. SPEC.md or SPEC-<change>.md; omit if no spec]
+Source spec: [path to the spec this plan was generated from, e.g. changelogs/<yyyymmdd>-<task-name>/spec.md or docs/spec.md; omit if no spec]
 
 ## Overview
 [One paragraph summary of what we're building]
@@ -228,13 +229,13 @@ When multiple agents or sessions are available:
 | "The tasks are obvious" | Write them down anyway. Explicit tasks surface hidden dependencies and forgotten edge cases. |
 | "Planning is overhead" | Planning is the task. Implementation without a plan is just typing. |
 | "I can hold it all in my head" | Context windows are finite. Written plans survive session boundaries and compaction. |
-| "The old `tasks/plan.md` is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session. Overwriting them destroys work state that exists nowhere else. Stop and ask. |
+| "An existing `changelogs/` plan is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session, and completed runs are evaluation records. Start a new run directory or ask before changing an existing one. |
 
 ## Red Flags
 
 - Starting implementation without a written task list
-- Overwriting a `tasks/plan.md` or `tasks/todo.md` that still has unchecked tasks for different work, without asking
-- Writing `tasks/todo.md` when the project has designated an external tracker (or scattering tasks across both)
+- Overwriting an existing `changelogs/<yyyymmdd>-<task-name>/plan.md` or `changelogs/<yyyymmdd>-<task-name>/todo.md` for different work without asking
+- Writing `changelogs/<yyyymmdd>-<task-name>/todo.md` when the project has designated an external tracker (or scattering tasks across both)
 - Tasks that say "implement the feature" without acceptance criteria
 - No verification steps in the plan
 - All tasks are XL-sized
@@ -248,7 +249,7 @@ Before starting implementation, confirm:
 - [ ] Every task has acceptance criteria
 - [ ] Every task has a verification step
 - [ ] Task dependencies are identified and ordered correctly
-- [ ] Tasks are recorded in the task list target (default `tasks/todo.md`)
+- [ ] Tasks are recorded in the task list target (default `changelogs/<yyyymmdd>-<task-name>/todo.md`)
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation
 - [ ] No task touches more than ~5 files
 - [ ] Checkpoints exist between major phases
