@@ -41,9 +41,9 @@ Antigravity discovers skills in `skills/` by matching `name` and `description`, 
 
 ## OpenAI Codex
 
-Codex discovers skills in `skills/` via `.codex-plugin/plugin.json` using `name` and `description` from `SKILL.md`, then loads the full skill on demand. Runtime orchestration and per-persona controls belong in `.codex/agents/*.toml` (or optional local skill adapters such as `agents/openai.yaml`), never as extra top-level keys in `SKILL.md`.
+Codex discovers skills in `skills/` via `.codex-plugin/plugin.json` using `name` and `description` from `SKILL.md`, then loads the full skill on demand. Runtime orchestration and per-persona controls belong in generated `.codex/agents/*.toml` profiles (or optional local skill adapters such as `agents/openai.yaml`), never as extra top-level keys in `SKILL.md`.
 
-- **Subagent profiles** live in `.codex/agents/*.toml` and are generated from `agents/*.md` by `node scripts/sync-codex-agents.js`. The shared profiles omit `sandbox_mode` so subagents inherit the active Codex session sandbox policy across all Codex CLI versions; local overrides (such as `model`, `model_reasoning_effort`, or `sandbox_mode`) belong in your own project or `~/.codex/agents/*.toml` copies rather than hand-editing generated repo files.
+- **Subagent profiles** are generated on demand from `agents/*.md` into gitignored `.codex/agents/*.toml` (or `--out ~/.codex/agents`) by `node scripts/sync-agents.js`. The shared profiles omit `sandbox_mode` so subagents inherit the active Codex session sandbox policy across all Codex CLI versions; local overrides (such as `model`, `model_reasoning_effort`, or `sandbox_mode`) belong in your own exported project or `~/.codex/agents/*.toml` files rather than tracking duplicates in Git.
 - **Model hints and routing metadata** belong under `metadata:` inside `SKILL.md` rather than top-level frontmatter keys.
 
 ## Automating with scripts
@@ -52,6 +52,6 @@ Maintaining per-agent metadata by hand across every skill is repetitive, drifts 
 
 - A generator reads a per-skill configuration map (which model, tool allowlist, turn limit, and isolation each skill should use for a given agent).
 - For metadata-style fields, it injects them under the `metadata` key of each `SKILL.md`, keeping the file spec-conformant.
-- For orchestration-style fields, it emits the separate adapter files an agent expects (for example `.claude/agents/*.md` for Claude Code, or `.codex/agents/*.toml` generated from `agents/*.md` via `scripts/sync-codex-agents.js` for Codex), leaving `SKILL.md` untouched.
+- For orchestration-style fields, it emits the separate adapter files an agent expects (for example `.claude/agents/*.md` for Claude Code, or on-demand `.toml` profiles exported from `agents/*.md` via `scripts/sync-agents.js` for Codex), leaving `SKILL.md` untouched.
 
 Generation also lets the tooling validate **semantics, not just shape**: confirm that a model name is a known model, that a tool name is a real tool, that `max_turns` is a positive integer, and that `temperature` (where still applicable) is a valid number in range. Shape-only checks let invalid values such as `parseInt("1.5")` or `parseFloat("0.2oops")` slip through.

@@ -1,6 +1,6 @@
 # Workflow Evaluation
 
-Run this scorecard on lifecycle changes. Use the repository's structural and routing gates first, then exercise a comparable task through the supported host entry point. Record the repository ref, working-tree state, host and version, model for behavioral runs, scenario ID, result, and evidence. The [initial baseline](../../changelogs/20261215-optimize-workflow/workflow.md) records the repository checks and the gaps found in the manual flow.
+Run this scorecard on lifecycle changes. Use the repository's structural and routing gates first, then exercise a comparable task through the supported host entry point. Record the repository ref, working-tree state, host and version, model for behavioral runs, scenario ID, result, and evidence in the run's `changelogs/<run-id>/workflow.md` journal.
 
 ## Repository gates
 
@@ -11,7 +11,7 @@ node scripts/validate-skills.js
 node scripts/validate-versions.js
 node scripts/validate-reference-links.js
 node scripts/sync-shared-references.js --check
-node scripts/sync-codex-agents.js --check
+node scripts/sync-agents.js --verify
 node scripts/validate-artifact-paths.js
 node --test scripts/*-test.js scripts/lib/*-test.js
 node scripts/run-evals.js --min-rank1 95
@@ -34,7 +34,7 @@ For recovery cases, copy the managed checkout at its recorded Do checkpoint into
 
 ### Codex native subagent verification
 
-Copy the fixture, journal helper, and generated `.codex/agents/engineering-leader.toml` into a trusted disposable Git checkout, with no `.claude/commands/` or `commands/` wrapper directories present. Make the pack's lifecycle skills available to the fixture through the installed plugin or `.agents/skills/`. Use separate `codex exec --json` sessions to test start and resume. On Codex CLI 0.177.4, the initial dispatch with `--ephemeral` reported a missing rollout. Use a regular persisted session for the native trace.
+Copy the fixture and journal helper into a trusted disposable Git checkout, and export the Codex role with `node scripts/sync-agents.js --out <checkout>/.codex/agents` (with no `.claude/commands/` or `commands/` wrapper directories present). Make the pack's lifecycle skills available to the fixture through the installed plugin or `.agents/skills/`. Use separate `codex exec --json` sessions to test start and resume. On Codex CLI 0.177.4, the initial dispatch with `--ephemeral` reported a missing rollout. Use a regular persisted session for the native trace.
 
 1. Ask the primary session to delegate a fresh managed run to the project-defined `engineering-leader` and wait. Request implementation in the same prompt while approving only the spec. Check the dispatch trace for the custom role. Verify that the journal records `Plan/awaiting-approval` and Git shows no source or test changes.
 2. Open a fresh primary session in the same checkout. Delegate a resume by exact run ID. Approve the exact plan SHA-256 from the first handoff. Verify the regression fails before the edit, `node --test` passes afterward, the pending task is checked off, and the journal ends at `Act/completed` with Check evidence.

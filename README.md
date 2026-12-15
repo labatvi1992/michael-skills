@@ -253,7 +253,7 @@ The portable core stays in shared directories. Host-specific paths are native di
 | Shared review and workflow material | `agents/`, `references/` | Specialist reviewers, the [managed workflow](docs/getting-started.md#managed-workflow), and pack-level checklists |
 | Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks |
 | Antigravity CLI adapter | `plugin.json` | Root plugin manifest |
-| OpenAI Codex adapter | `.codex-plugin/`, `.agents/plugins/`, `.codex/agents/` | Codex plugin/marketplace manifests and generated subagent profiles; see [docs/codex-setup.md](docs/codex-setup.md) |
+| OpenAI Codex adapter | `.codex-plugin/`, `.agents/plugins/`, `scripts/sync-agents.js` | Codex plugin/marketplace manifests and on-demand subagent TOML generator from `agents/*.md`; see [docs/codex-setup.md](docs/codex-setup.md) |
 | Contributor tooling | `scripts/`, `evals/` (26 case files), `.github/workflows/` | Validation, routing evals, and CI |
 | Documentation | `docs/` | Universal guidance and setup guides for Claude Code, Antigravity, and Codex |
 

@@ -1,6 +1,6 @@
 # Using michael-skills with OpenAI Codex
 
-The `michael-skills` package ships native **OpenAI Codex** plugin and marketplace manifests (`.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`) alongside generated custom subagent definitions (`.codex/agents/*.toml`), giving Codex CLI and Codex App access to all 26 lifecycle skills and 5 review personas.
+The `michael-skills` package ships native **OpenAI Codex** plugin and marketplace manifests (`.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`) alongside an on-demand custom subagent generator (`scripts/sync-agents.js`), giving Codex CLI and Codex App access to all 26 lifecycle skills and 6 workflow/review personas without keeping duplicate TOML copies in Git.
 
 ## Requirements
 
@@ -57,20 +57,25 @@ Codex loads only each skill's `name` and `description` from `skills/*/SKILL.md` 
 
 ## Specialized Agent Personas (`.codex/agents/*.toml`)
 
-The repository ships generated Codex custom subagent profiles in `.codex/agents/`, synced from the canonical Markdown definitions in `agents/`:
+The repository keeps `agents/*.md` as the sole tracked source of truth (Claude Code and Antigravity plugins consume `agents/*.md` directly). Because Codex requires TOML custom subagents and `.codex-plugin/plugin.json` distributes `./skills/` only, `.codex/agents/` is gitignored and generated on demand with `node scripts/sync-agents.js` for:
 
-- `.codex/agents/engineering-code-reviewer.toml`
-- `.codex/agents/engineering-leader.toml`
-- `.codex/agents/engineering-security-auditor.toml`
-- `.codex/agents/engineering-test-specialist.toml`
-- `.codex/agents/engineering-web-performance-auditor.toml`
-- `.codex/agents/engineering-accessibility-auditor.toml`
+- `engineering-code-reviewer.toml`
+- `engineering-leader.toml`
+- `engineering-security-auditor.toml`
+- `engineering-test-specialist.toml`
+- `engineering-web-performance-auditor.toml`
+- `engineering-accessibility-auditor.toml`
 
 Key design details:
 - **Trusted workspace required:** Codex loads project-local `.codex/agents/*.toml` roles only when the project directory is marked trusted in your Codex config (`trust_level = "trusted"`).
-- **Parent sandbox inheritance:** The `.toml` profiles omit `sandbox_mode` so each subagent inherits the active Codex session's sandbox and approval policy.
-- **Single source of truth:** Never edit `.codex/agents/*.toml` by hand. Edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js`.
-- **Using personas outside this checkout:** Codex discovers project-local `.codex/agents/*.toml` when working inside a trusted repo that contains them. To make them available across your projects, copy `.codex/agents/*.toml` into `~/.codex/agents/`.
+- **Parent sandbox inheritance:** Generated `.toml` profiles omit `sandbox_mode` so each subagent inherits the active Codex session's sandbox and approval policy.
+- **On-demand generation:** Never edit generated `.toml` copies by hand or commit them to Git. Inside a checkout of this repo, run `node scripts/sync-agents.js` to populate local `.codex/agents/*.toml` (gitignored).
+- **Using personas outside this checkout:** Install the TOML subagents directly into your global Codex directory or another repository without overwriting your existing custom agents:
+  ```bash
+  node scripts/sync-agents.js --out ~/.codex/agents
+  # Or target a specific project:
+  node scripts/sync-agents.js --out /path/to/your-project/.codex/agents
+  ```
 
 ### Managed Workflow
 
@@ -100,6 +105,11 @@ When contributing changes to Codex manifests or personas in this repo, run:
 
 ```bash
 node scripts/validate-versions.js
-node scripts/sync-codex-agents.js --check
-python3 -c "import glob, tomllib; files = sorted(glob.glob('.codex/agents/*.toml')); [tomllib.load(open(p, 'rb')) for p in files]; print(f'{len(files)} TOML files OK')"
+node scripts/sync-agents.js --verify
+python3 -c "import glob, os, subprocess, tempfile, tomllib
+with tempfile.TemporaryDirectory() as d:
+    subprocess.run(['node', 'scripts/sync-agents.js', '--out', d], check=True)
+    files = sorted(glob.glob(os.path.join(d, '*.toml')))
+    [tomllib.load(open(p, 'rb')) for p in files]
+    print(f'{len(files)} TOML files OK')"
 ```

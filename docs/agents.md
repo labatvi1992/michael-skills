@@ -1,6 +1,6 @@
 # Agent Personas
 
-Specialist personas that play a single role with a single perspective. Each persona is a Markdown file consumed as a system prompt by your harness (Claude Code or Antigravity), and synced to `.codex/agents/*.toml` for OpenAI Codex.
+Specialist personas that play a single role with a single perspective. Each persona lives in `agents/*.md`, is consumed directly as a Markdown subagent by Claude Code and Antigravity plugins, and can be exported on demand to `.toml` profiles for OpenAI Codex via `scripts/sync-agents.js`.
 
 | Persona | Role | Best for |
 |---------|------|----------|
@@ -105,11 +105,11 @@ Plugin agents do not support `hooks`, `mcpServers`, or `permissionMode` frontmat
 
 ## Codex interop
 
-For OpenAI Codex, `node scripts/sync-codex-agents.js` generates one `.codex/agents/<persona>.toml` profile from each `agents/<persona>.md` file:
+For OpenAI Codex, `agents/*.md` remains the sole tracked source of truth (no duplicate `.codex/agents/*.toml` files are committed to Git):
 
-- **Single source of truth:** Never edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js` (CI checks parity with `--check`).
+- **On-demand generation:** Run `node scripts/sync-agents.js` to populate gitignored `.codex/agents/<persona>.toml` files for local checkout usage, and `node scripts/sync-agents.js --verify` to validate persona sources and TOML conversion in memory (checked in CI).
 - **Sandbox inheritance:** The generated `.toml` profiles omit `sandbox_mode` intentionally so subagents inherit the parent Codex session's sandbox and approval policy across all Codex CLI versions.
-- **Global reuse:** Codex automatically discovers `.codex/agents/*.toml` inside a repo checkout; to make the personas available across external repositories, copy `.codex/agents/*.toml` into `~/.codex/agents/`. See [docs/codex-setup.md](codex-setup.md).
+- **Global or external repo reuse:** Install TOML profiles directly into `~/.codex/agents/` or another repo's `.codex/agents/` without overwriting your existing custom agents using `node scripts/sync-agents.js --out ~/.codex/agents`. See [docs/codex-setup.md](codex-setup.md).
 
 ## Adding a new persona
 

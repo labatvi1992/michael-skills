@@ -8,11 +8,10 @@ This is the michael-skills project — a collection of production-grade engineer
 
 ```
 skills/           → Core skills (SKILL.md per directory)
-agents/           → Managed workflow and specialist personas
+agents/           → Managed workflow and specialist personas (native for Claude/Antigravity; Codex source)
 hooks/            → Session lifecycle hooks (Claude Code)
 .codex-plugin/    → Codex plugin manifest
 .agents/plugins/  → Codex marketplace catalog
-.codex/agents/    → Generated Codex subagent TOMLs (synced from agents/*.md)
 references/       → Supplementary checklists (testing, performance, security, accessibility, observability)
 evals/            → Skill eval cases + framework (see evals/README.md)
 docs/             → Setup guides for Claude Code, Antigravity, and Codex
@@ -64,4 +63,4 @@ PRs target the upstream repository's default branch. In a typical fork setup the
 - Always: Check the upstream repo's open PRs and issues for overlap before opening a new PR
 - Never: Add skills that are vague advice instead of actionable processes
 - Never: Duplicate content between skills — reference other skills instead. The one exception: the copies in `skills/<name>/references/shared/` are generated from the root `references/` by `node scripts/sync-shared-references.js` and are never edited or deleted by hand
-- Never: Edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js`
+- Never: Commit generated `.codex/agents/*.toml` duplicates — edit `agents/*.md`, check conversion with `node scripts/sync-agents.js --verify`, and generate on demand via `node scripts/sync-agents.js [--out <dir>]`

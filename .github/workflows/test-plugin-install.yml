@@ -49,37 +49,43 @@ jobs:
       - name: Test shared-reference sync
         run: node --test scripts/sync-shared-references-test.js
 
-      - name: Check Codex subagent TOML copies
-        run: node scripts/sync-codex-agents.js --check
+      - name: Verify Codex subagent conversion
+        run: node scripts/sync-agents.js --verify
 
       - name: Test Codex subagent sync
-        run: node --test scripts/sync-codex-agents-test.js
+        run: node --test scripts/sync-agents-test.js
 
-      - name: Parse Codex subagent TOML files
+      - name: Generate and parse Codex subagent TOML files
         shell: python3 {0}
         run: |
-          import glob, sys, tomllib
-          paths = sorted(glob.glob('.codex/agents/*.toml'))
-          if not paths:
-              sys.exit('no Codex agent TOML files found')
-          errors = 0
-          for path in paths:
-              try:
-                  with open(path, 'rb') as f:
-                      data = tomllib.load(f)
-              except tomllib.TOMLDecodeError as e:
-                  print(f'::error file={path}::{e}')
-                  errors += 1
-                  continue
-              for key in ('name', 'description', 'developer_instructions'):
-                  if not isinstance(data.get(key), str) or not data[key].strip():
-                      print(f'::error file={path}::`{key}` is missing or not a non-empty string')
+          import glob, os, subprocess, sys, tempfile, tomllib
+          with tempfile.TemporaryDirectory() as out_dir:
+              subprocess.run(['node', 'scripts/sync-agents.js', '--out', out_dir], check=True)
+              paths = sorted(glob.glob(os.path.join(out_dir, '*.toml')))
+              expected = [
+                  f for f in os.listdir('agents')
+                  if f.endswith('.md') and f.lower() != 'readme.md'
+              ]
+              if len(paths) != len(expected) or not paths:
+                  sys.exit(f'expected {len(expected)} Codex agent TOML files, got {len(paths)}')
+              errors = 0
+              for path in paths:
+                  try:
+                      with open(path, 'rb') as f:
+                          data = tomllib.load(f)
+                  except tomllib.TOMLDecodeError as e:
+                      print(f'::error file={path}::{e}')
                       errors += 1
-              if 'sandbox_mode' in data:
-                  print(f'::error file={path}::`sandbox_mode` must be omitted so subagents inherit parent sandbox')
-                  errors += 1
-          print(f'{len(paths)} Codex agent TOML files parsed, {errors} error(s)')
-          sys.exit(1 if errors else 0)
+                      continue
+                  for key in ('name', 'description', 'developer_instructions'):
+                      if not isinstance(data.get(key), str) or not data[key].strip():
+                          print(f'::error file={path}::`{key}` is missing or not a non-empty string')
+                          errors += 1
+                  if 'sandbox_mode' in data:
+                      print(f'::error file={path}::`sandbox_mode` must be omitted so subagents inherit parent sandbox')
+                      errors += 1
+              print(f'{len(paths)} generated Codex agent TOML files parsed, {errors} error(s)')
+              sys.exit(1 if errors else 0)
 
       - name: Test floor-guard reference
         run: node --test scripts/floor-guard-reference-test.js
@@ -139,7 +145,7 @@ jobs:
           scripts/run-evals-test.js
           scripts/validate-reference-links-test.js
           scripts/sync-shared-references-test.js
-          scripts/sync-codex-agents-test.js
+          scripts/sync-agents-test.js
           scripts/validate-artifact-paths-test.js
           scripts/workflow-journal-test.js
           scripts/floor-guard-reference-test.js
@@ -158,8 +164,8 @@ jobs:
       - name: Check shared-reference copies in skills
         run: node scripts/sync-shared-references.js --check
 
-      - name: Check Codex subagent TOML copies
-        run: node scripts/sync-codex-agents.js --check
+      - name: Verify Codex subagent conversion
+        run: node scripts/sync-agents.js --verify
 
       - name: Validate spec/plan/todo artifact paths
         run: node scripts/validate-artifact-paths.js

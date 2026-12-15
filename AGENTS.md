@@ -67,7 +67,7 @@ Correct behavior:
 ## Orchestration: Personas and Skills
 
 - **Skills** (`skills/<name>/SKILL.md`) define workflows with steps and exit criteria. Apply the matching skill for a direct request or as part of a persona's work.
-- **Personas** (`agents/<role>.md`, synced to `.codex/agents/<role>.toml` for Codex) define a role and output contract. The user or primary session invokes the appropriate persona.
+- **Personas** (`agents/<role>.md`, convertible on demand to Codex TOML via `scripts/sync-agents.js`) define a role and output contract. The user or primary session invokes the appropriate persona.
 
 Use `engineering-leader` for an explicit managed start or resume. It applies the existing lifecycle skills and owns the run journal. The user or primary session handles approvals. For release readiness, the primary session applies `engineering-shipping-and-launch` and owns parallel specialist dispatch and synthesis. Personas do not invoke other personas.
 
@@ -75,7 +75,7 @@ See [docs/agents.md](docs/agents.md) for the decision matrix and [references/eng
 
 **Claude Code interop:** the personas in `agents/` work as Claude Code subagents (auto-discovered from this plugin's `agents/` directory) and as Agent Teams teammates (referenced by name when spawning). Two platform constraints align with our rules: subagents cannot spawn other subagents, and teams cannot nest. Plugin agents silently ignore the `hooks`, `mcpServers`, and `permissionMode` frontmatter fields.
 
-**Codex interop:** `.codex/agents/*.toml` mirrors `agents/*.md` for OpenAI Codex custom subagents. Never edit `.codex/agents/*.toml` by hand — edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js` (CI checks parity via `--check`).
+**Codex interop:** `agents/*.md` is the sole tracked source of truth (Claude Code and Antigravity plugins consume it directly; `.codex/agents/` is gitignored and not committed). Generate Codex `.toml` subagents on demand with `node scripts/sync-agents.js` (or export elsewhere with `--out <dir>`) and run `node scripts/sync-agents.js --verify` before committing changes to `agents/` (CI checks `--verify` and temp-dir TOML parsing).
 
 ## Creating a New Skill
 

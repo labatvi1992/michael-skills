@@ -25,7 +25,7 @@ Two structural rules worth internalizing early:
 
 One scope caveat that trips people up: `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on *this repo*. They are not reusable assets and setup guides must never tell users to copy them into their own projects; the reusable assets are the skills.
 
-Skills are shared across the hosts and Codex exposes `$engineering-*` direct invocation. Codex custom subagents in `.codex/agents/*.toml` are generated from `agents/*.md` by `node scripts/sync-codex-agents.js`, and CI checks parity with `--check`.
+Skills are shared across the hosts and Codex exposes `$engineering-*` direct invocation. Claude Code and Antigravity plugins consume `agents/*.md` directly, while Codex `.toml` subagents are generated on demand (gitignored locally, or exported with `--out`) by `node scripts/sync-agents.js` and verified in CI via `--verify` plus temp-dir TOML parsing.
 
 ## 2. Local setup
 
@@ -61,8 +61,8 @@ node scripts/validate-reference-links.js
 # Every plugin manifest carries the same version (and Codex manifests stay valid)
 node scripts/validate-versions.js
 
-# Codex subagent TOML copies match agents/*.md
-node scripts/sync-codex-agents.js --check
+# Verify Codex subagent conversion from agents/*.md without writing files
+node scripts/sync-agents.js --verify
 
 # Check active spec, plan and task paths across the persona, skills, and docs
 node scripts/validate-artifact-paths.js
@@ -118,7 +118,7 @@ One point worth internalizing rather than looking up: when writing trigger promp
 - [ ] Tier 1 green: `node scripts/validate-skills.js`, plus `node scripts/validate-reference-links.js` if you touched a skill that links to `references/`
 - [ ] Tier 2 green the way CI runs it: `node scripts/run-evals.js --min-rank1 95`
 - [ ] Artifact paths pass if you touched the managed lifecycle: `node scripts/validate-artifact-paths.js`
-- [ ] Codex subagent parity green if you touched `agents/` or `.codex/agents/`: `node scripts/sync-codex-agents.js --check`
+- [ ] Codex subagent conversion green if you touched `agents/`: `node scripts/sync-agents.js --verify`
 - [ ] Unit tests green if you touched `scripts/`: `node --test scripts/*-test.js scripts/lib/*-test.js`
 - [ ] Hook tests green if you touched `hooks/` or `engineering-skill-discovery`: `bash hooks/session-start-test.sh`, `bash hooks/sdd-cache-test.sh`, `bash hooks/simplify-ignore-test.sh`
 - [ ] New skill → eval case file present with the minimum trigger/behavioral counts
