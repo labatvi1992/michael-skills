@@ -40,20 +40,9 @@ Once installed, verify with `codex plugin list`, then start a session and run `/
 
 ## Lifecycle Workflows and Skill Mapping
 
-Codex CLI (`>= 0.117.0`) deprecated and removed personal custom prompts (`~/.codex/prompts/*.md`) in favor of **Agent Skills** (`$skill-name`). Accordingly, `michael-skills` does not ship legacy custom prompts or duplicate wrapper skills. Invoke the underlying `$engineering-*` skill directly — or let Codex route to it automatically from your request:
+Use `engineering-leader` for a managed change and invoke a `$engineering-*` skill for focused work. For example, `$engineering-spec-driven-development` prepares a spec, `$engineering-test-driven-development` guides a bug fix, and `$engineering-code-review-and-quality` reviews a change. For release readiness, ask the primary session to use `$engineering-shipping-and-launch` against the checked revision.
 
-| Lifecycle command | Direct Codex invocation | Notes |
-|-------------------|-------------------------|-------|
-| `/spec` | `$engineering-spec-driven-development` | Writes `SPEC.md` (or `SPEC-<change>.md` delta spec) before code |
-| `/constraints` | `$engineering-constraint-driven-development` | Defines and enforces the project's quality bar in `CONSTRAINTS.md` |
-| `/plan` / `/planning` | `$engineering-planning-and-task-breakdown` | Breaks `SPEC.md` into `tasks/plan.md` and `tasks/todo.md` |
-| `/build` | `$engineering-incremental-implementation` + `$engineering-test-driven-development` | Implement one verified vertical slice at a time; for `/build auto` behavior, ask Codex to generate/approve `tasks/plan.md` once and then execute every task test-driven with per-task commits |
-| `/test` | `$engineering-test-driven-development` | Runs the red-green-refactor workflow (and Prove-It pattern for bug fixes) |
-| `/review` | `$engineering-code-review-and-quality` | Runs the five-axis review workflow |
-| `/code-simplify` | `$engineering-code-simplification` | Simplifies without changing behavior |
-| `/ship` | `$engineering-shipping-and-launch` | Run pre-launch checklist and fan out `engineering-code-reviewer`, `engineering-security-auditor`, and `engineering-test-specialist` subagents in parallel before synthesizing Go/No-Go + rollback plan |
-| `/webperf` | Spawn `engineering-web-performance-auditor` subagent | Performance audit (pair with `$engineering-performance-optimization` for fixes) |
-| `/a11y` | `$engineering-accessibility` + spawn `engineering-accessibility-auditor` subagent | WCAG 2.2 AA audit and remediation |
+For targeted audits, ask the primary session to invoke `engineering-web-performance-auditor` or `engineering-accessibility-auditor`. The latter pairs with `$engineering-accessibility` for remediation. [Wrapper migration guide](getting-started.md#migrate-from-slash-command-wrappers)
 
 ---
 
@@ -71,6 +60,7 @@ Codex loads only each skill's `name` and `description` from `skills/*/SKILL.md` 
 The repository ships generated Codex custom subagent profiles in `.codex/agents/`, synced from the canonical Markdown definitions in `agents/`:
 
 - `.codex/agents/engineering-code-reviewer.toml`
+- `.codex/agents/engineering-leader.toml`
 - `.codex/agents/engineering-security-auditor.toml`
 - `.codex/agents/engineering-test-specialist.toml`
 - `.codex/agents/engineering-web-performance-auditor.toml`
@@ -78,9 +68,15 @@ The repository ships generated Codex custom subagent profiles in `.codex/agents/
 
 Key design details:
 - **Trusted workspace required:** Codex loads project-local `.codex/agents/*.toml` roles only when the project directory is marked trusted in your Codex config (`trust_level = "trusted"`).
-- **Parent sandbox inheritance:** All 5 `.toml` files intentionally omit `sandbox_mode` so each subagent inherits the active Codex session's sandbox and approval policy across all Codex CLI versions.
+- **Parent sandbox inheritance:** The `.toml` profiles omit `sandbox_mode` so each subagent inherits the active Codex session's sandbox and approval policy.
 - **Single source of truth:** Never edit `.codex/agents/*.toml` by hand. Edit `agents/*.md` and regenerate with `node scripts/sync-codex-agents.js`.
-- **Using personas outside this checkout:** Codex discovers project-local `.codex/agents/*.toml` when working inside a trusted repo that contains them; to make these 5 personas available across all your projects, copy `.codex/agents/*.toml` into `~/.codex/agents/`.
+- **Using personas outside this checkout:** Codex discovers project-local `.codex/agents/*.toml` when working inside a trusted repo that contains them. To make them available across your projects, copy `.codex/agents/*.toml` into `~/.codex/agents/`.
+
+### Managed Workflow
+
+For native dispatch, ask the primary Codex session to delegate to the custom subagent `engineering-leader` and wait for its handoff. Use the generated profile from a trusted checkout or your agent directory. Provide the pack's `scripts/workflow-journal.js` path if it lives outside the target checkout. [OpenAI's custom agent documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents)
+
+To start, give the subagent the task name. When it pauses for approval, approve the identified artifact revision in the primary session. To continue in a new session, delegate a resume using the full run ID and relay the exact approval. Both managed runs and direct `$engineering-spec-driven-development` / `$engineering-planning-and-task-breakdown` invocations keep all artifacts (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`, and `changelogs/<yyyymmdd>-<task-name>/workflow.md`) in the same flat run directory. In a session without custom persona dispatch, ask the primary session to apply `agents/engineering-leader.md` directly. [Start and resume examples](getting-started.md#managed-workflow)
 
 ---
 

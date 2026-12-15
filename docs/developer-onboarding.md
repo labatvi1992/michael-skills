@@ -14,18 +14,18 @@ The repo has five composable layers. Understanding what each one is *for* preven
 |---|---|---|---|
 | **Skills** | `skills/<name>/SKILL.md` | Step-by-step workflows with verification gates | *How* |
 | **Personas** | `agents/<role>.md` | Roles with a perspective and output format | *Who* |
-| **Commands** | `.claude/commands/`, `commands/` | User-facing entry points; the orchestration layer | *When* |
+| **Managed workflow** | `agents/engineering-leader.md`, `scripts/workflow-journal.js` | Lifecycle checkpoints and run evidence | *When* |
 | **References** | `references/*.md` | Checklists skills pull in on demand | *What to check* |
 | **Evals** | `evals/cases/<name>.json` | Proof that skills trigger and behave correctly | *Does it work* |
 
 Two structural rules worth internalizing early:
 
-- **The user (or a slash command) is the orchestrator.** Personas never invoke other personas; the only endorsed multi-persona pattern is parallel fan-out with a merge step (see [references/engineering-orchestration-patterns.md](../references/engineering-orchestration-patterns.md)).
+- **The user or primary session owns orchestration.** Personas never invoke other personas; the only endorsed multi-persona pattern is parallel fan-out with a merge step (see [references/engineering-orchestration-patterns.md](../references/engineering-orchestration-patterns.md)).
 - **Don't duplicate, reference.** Skills link to other skills and to `references/` instead of restating content. The same rule applies to docs, including this one.
 
 One scope caveat that trips people up: `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on *this repo*. They are not reusable assets and setup guides must never tell users to copy them into their own projects; the reusable assets are the skills.
 
-Note that commands exist in two parallel directories (Claude Code and Antigravity), while Codex invokes `$engineering-*` skills directly. Touch one command directory and CI checks parity across both, see §3. Likewise, Codex custom subagents in `.codex/agents/*.toml` are generated from `agents/*.md` by `node scripts/sync-codex-agents.js`, and CI checks parity with `--check`.
+Skills are shared across the hosts and Codex exposes `$engineering-*` direct invocation. Codex custom subagents in `.codex/agents/*.toml` are generated from `agents/*.md` by `node scripts/sync-codex-agents.js`, and CI checks parity with `--check`.
 
 ## 2. Local setup
 
@@ -64,10 +64,7 @@ node scripts/validate-versions.js
 # Codex subagent TOML copies match agents/*.md
 node scripts/sync-codex-agents.js --check
 
-# Command parity and description sync across Claude Code and Antigravity
-node scripts/validate-commands.js
-
-# Spec/plan/todo artifact paths agree across every command surface and the docs
+# Check active spec, plan and task paths across the persona, skills, and docs
 node scripts/validate-artifact-paths.js
 
 # Unit tests for the validators and the eval runner
@@ -92,7 +89,7 @@ CI runs this set on Ubuntu, then runs the validators and unit tests again on mac
 
 The three eval tiers are worth understanding even if you never touch the harness, because a red Tier 2 usually means *fix your skill's description*, not the eval: Tier 2 is a lexical approximation of routing (stemmed TF-IDF over descriptions), and its two target failure modes are a description missing the vocabulary users actually say, and an over-broad description that outranks the right skill. The full design, schema, and trust-level rules are in [evals/README.md](../evals/README.md).
 
-Run the relevant subset before every PR. A PR that arrives green through Tier 1 + Tier 2 + command parity is reviewable; one that doesn't will bounce on mechanics before anyone reads the content.
+Run the relevant subset before every PR. A PR that arrives green through Tier 1 and Tier 2 is reviewable; one that doesn't will bounce on mechanics before anyone reads the content.
 
 ## 4. Contribution paths
 
@@ -120,7 +117,7 @@ One point worth internalizing rather than looking up: when writing trigger promp
 
 - [ ] Tier 1 green: `node scripts/validate-skills.js`, plus `node scripts/validate-reference-links.js` if you touched a skill that links to `references/`
 - [ ] Tier 2 green the way CI runs it: `node scripts/run-evals.js --min-rank1 95`
-- [ ] Command parity and artifact paths green if you touched any command directory: `node scripts/validate-commands.js` and `node scripts/validate-artifact-paths.js`
+- [ ] Artifact paths pass if you touched the managed lifecycle: `node scripts/validate-artifact-paths.js`
 - [ ] Codex subagent parity green if you touched `agents/` or `.codex/agents/`: `node scripts/sync-codex-agents.js --check`
 - [ ] Unit tests green if you touched `scripts/`: `node --test scripts/*-test.js scripts/lib/*-test.js`
 - [ ] Hook tests green if you touched `hooks/` or `engineering-skill-discovery`: `bash hooks/session-start-test.sh`, `bash hooks/sdd-cache-test.sh`, `bash hooks/simplify-ignore-test.sh`

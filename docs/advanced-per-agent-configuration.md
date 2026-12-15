@@ -23,7 +23,7 @@ This is the canonical reference for per-agent configuration, and it supersedes t
 
 ## Claude Code
 
-Claude Code reads `name` and `description` for discovery. Custom commands and skills share the same frontmatter, so the `context` and `allowed-tools` fields below work in both `.claude/commands/*.md` and `.claude/skills/*/SKILL.md`.
+Claude Code reads `name` and `description` for discovery. For a project-local skill in `.claude/skills/*/SKILL.md`, Claude Code supports the runtime fields below.
 
 - **`context: fork`** runs a command or skill in an isolated subagent context instead of the active conversation. This gives context isolation, repeatable execution from a clean state, execution tokens spent in the fork rather than the main session, and a cleaner handoff where only the result surfaces back. An optional **`agent`** field selects which subagent type runs the fork (for example `agent: Plan`); it defaults to `general-purpose`.
 - **`allowed-tools`** pre-approves tools; it does not restrict them. Listed tools run without a permission prompt for the turn that invokes the command or skill, and the grant clears on your next message. Nothing is removed from the tool pool.
@@ -52,6 +52,6 @@ Maintaining per-agent metadata by hand across every skill is repetitive, drifts 
 
 - A generator reads a per-skill configuration map (which model, tool allowlist, turn limit, and isolation each skill should use for a given agent).
 - For metadata-style fields, it injects them under the `metadata` key of each `SKILL.md`, keeping the file spec-conformant.
-- For orchestration-style fields, it emits the separate adapter files an agent expects (for example `.claude/agents/*.md` / `.claude/commands/*.md` for Claude Code, or `.codex/agents/*.toml` generated from `agents/*.md` via `scripts/sync-codex-agents.js` for Codex), leaving `SKILL.md` untouched.
+- For orchestration-style fields, it emits the separate adapter files an agent expects (for example `.claude/agents/*.md` for Claude Code, or `.codex/agents/*.toml` generated from `agents/*.md` via `scripts/sync-codex-agents.js` for Codex), leaving `SKILL.md` untouched.
 
 Generation also lets the tooling validate **semantics, not just shape**: confirm that a model name is a known model, that a tool name is a real tool, that `max_turns` is a positive integer, and that `temperature` (where still applicable) is a valid number in range. Shape-only checks let invalid values such as `parseInt("1.5")` or `parseFloat("0.2oops")` slip through.

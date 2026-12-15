@@ -8,11 +8,11 @@ New here? [docs/developer-onboarding.md](docs/developer-onboarding.md) is a guid
 
 This repository supports **three LLM/agent platforms**:
 
-- **Claude Code (`claude`)** — plugin manifests (`.claude-plugin/`), slash commands (`.claude/commands/*.md`), lifecycle hooks (`hooks/`), and repository instructions (`CLAUDE.md`).
-- **Antigravity (`antigravity` / `agy`)** — root plugin manifest (`plugin.json`), command definitions (`commands/*.toml`), and repository instructions (`AGENTS.md`).
+- **Claude Code (`claude`)** — plugin manifests (`.claude-plugin/`), lifecycle hooks (`hooks/`), and repository instructions (`CLAUDE.md`).
+- **Antigravity (`antigravity` / `agy`)** — root plugin manifest (`plugin.json`), and repository instructions (`AGENTS.md`).
 - **OpenAI Codex (`codex`)** — plugin and marketplace manifests (`.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`), generated subagent definitions (`.codex/agents/*.toml`, synced from `agents/*.md` via `node scripts/sync-codex-agents.js`), and repository instructions (`AGENTS.md`).
 
-All skills, commands, personas, and documentation must target Claude Code, Antigravity, and Codex only. Support for other LLM providers or coding-agent hosts is out of scope; PRs adding adapters, setup guides, or provider-specific workarounds for other platforms will not be accepted.
+All skills, personas, and documentation must target Claude Code, Antigravity, and Codex only. Support for other LLM providers or coding-agent hosts is out of scope; PRs adding adapters, setup guides, or provider-specific workarounds for other platforms will not be accepted.
 
 ## Adding a New Skill
 

@@ -33,17 +33,9 @@ A new project is the best-case scenario: there's no legacy behavior to preserve,
 
 ### Day 0 | Define before you build
 
-Run the lifecycle in order for the project's first real feature:
+Start the first feature with `engineering-leader`. Review the spec and plan, then approve either the next slice or the full spec-driven plan. Implementation uses TDD; Check runs the applicable gates and review; release readiness uses the shipping skill in the primary session.
 
-```
-/spec   →  SPEC.md            (engineering-spec-driven-development)
-/plan   →  tasks/plan.md      (engineering-planning-and-task-breakdown)
-/build  →  one slice at a time (engineering-incremental-implementation + engineering-test-driven-development)
-/review →  before every merge  (engineering-code-review-and-quality)
-/ship   →  when going live     (engineering-shipping-and-launch)
-```
-
-`/build auto` is a good fit for greenfield: you approve the plan once and every task still runs test-driven and commits individually. The spec and plan artifacts (`SPEC.md`, `tasks/`) are living documents, keep them in version control while the work is in flight. If the feature spans more than one session, those files are also the handoff, see [working across sessions](getting-started.md#working-across-sessions).
+Keep each run's artifacts together in version control under `changelogs/<yyyymmdd>-<task-name>/` (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`, and `changelogs/<yyyymmdd>-<task-name>/workflow.md`) so completed runs stay in place as evaluation history. [Working across sessions](getting-started.md#working-across-sessions)
 
 ### From the start, treat these as always-on
 
@@ -64,7 +56,7 @@ Run the lifecycle in order for the project's first real feature:
 
 ### Greenfield anti-patterns
 
-- **Skipping `/spec` because "it's just a prototype."** Prototypes become products. The spec is the cheapest artifact you'll ever write for this codebase.
+- **Skipping the specification because "it's just a prototype."** Prototypes become products. The spec is the cheapest artifact you'll ever write for this codebase.
 - **Loading all 26 skills into every session.** It wastes context and dilutes the ones that matter. Load by phase; let the host's native router or `engineering-skill-discovery` route, but not both.
 - **Deferring observability until "there's something to observe."** Instrument as you build, retrofitting structured logging is a Path B problem you're choosing to create.
 
@@ -95,7 +87,7 @@ Goal: every area the agent will touch gets a safety net first.
 
 Goal: two-speed adoption, legacy code stays under the Phase 1–2 regime; **new features get the greenfield treatment**.
 
-- New feature in the old codebase? `/spec → /plan → /build → /review`. The spec's boundaries section is where you declare what legacy surface the feature may and may not touch.
+- For a new feature in an established codebase, start a managed run. Use the spec's boundaries to define the legacy surface the change may touch.
 - **`engineering-api-and-interface-design` at the seams.** When new code must talk to old code, design the boundary contract-first. Hyrum's Law is not theoretical in a years-old codebase, someone depends on every observable behavior, including the bugs.
 - **`engineering-security-and-hardening` as an audit, then a gate.** Run it once across the existing attack surface (auth, input handling, dependencies, the dependency audit alone usually pays for the exercise), file what you find, then enforce it on new changes.
 
@@ -117,11 +109,11 @@ Goal: two-speed adoption, legacy code stays under the Phase 1–2 regime; **new 
 
 ## The two paths converge
 
-Both end in the same steady state: `/spec → /plan → /build → /review → /ship` for new work, always-on TDD and git discipline, review gates before merge, and skills loaded by phase rather than in bulk. Greenfield gets there in days; brownfield gets there in a quarter, and the difference is exactly the safety nets (context, characterization tests, boundaries) that the old codebase never had.
+Both paths converge on managed delivery for new work, TDD, disciplined Git changes, and review before merge. Brownfield adoption builds the context, characterization tests, and boundaries needed to reach that workflow.
 
 |                        | Greenfield                     | Brownfield                               |
 | ---------------------- | ------------------------------ | ---------------------------------------- |
-| First skill loaded     | Native router, or `engineering-skill-discovery` + `/spec` | `engineering-context-prepare`                    |
+| First skill loaded     | `engineering-spec-driven-development` | `engineering-context-prepare`                    |
 | First value delivered  | Spec'd, tested first feature   | Zero-risk reviews and safer bug fixes    |
 | TDD posture            | Universal from commit one      | Selective: tests where change is planned |
 | Refactoring rule       | Rare (little to refactor)      | Characterization tests first, always     |

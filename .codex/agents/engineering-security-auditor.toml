@@ -107,6 +107,6 @@ Map findings to the OWASP Top 10 for LLM Applications where relevant.
 ## Composition
 
 - **Invoke directly when:** the user wants a security-focused pass on a specific change, file, or system component.
-- **Invoke via:** `/ship` (parallel fan-out alongside `engineering-code-reviewer` and `engineering-test-specialist`), or any future `/audit` command.
-- **Do not invoke from another persona.** If `engineering-code-reviewer` flags something that warrants a deeper security pass, the user or a slash command initiates that pass — not the reviewer. See [docs/agents.md](../docs/agents.md).
+- **Release readiness:** The primary session may request this perspective alongside the code and test reviews through `engineering-shipping-and-launch`.
+- The user or primary session initiates any follow-up audit. See [docs/agents.md](../docs/agents.md).
 '''

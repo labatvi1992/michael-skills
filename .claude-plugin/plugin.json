@@ -9,7 +9,6 @@
   "homepage": "https://github.com/labatvi1992/michael-skills",
   "repository": "https://github.com/labatvi1992/michael-skills",
   "license": "MIT",
-  "commands": ["./.claude/commands", "./commands"],
   "skills": "./skills",
   "experimental": {
     "evals": "evals/plugin"

@@ -93,8 +93,8 @@ jobs:
       - name: Test session-start hook payload
         run: bash hooks/session-start-test.sh
 
-  validate-commands:
-    name: Validate command parity and description sync
+  validate-workflow:
+    name: Validate workflow artifacts and journal
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -104,39 +104,14 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Validate commands across all tool directories
-        run: node scripts/validate-commands.js
-
-      - name: Parse TOML command files
-        shell: python3 {0}
-        run: |
-          import glob, sys, tomllib
-          paths = sorted(glob.glob('commands/*.toml'))
-          if not paths:
-              sys.exit('no TOML command files found')
-          errors = 0
-          for path in paths:
-              try:
-                  with open(path, 'rb') as f:
-                      data = tomllib.load(f)
-              except tomllib.TOMLDecodeError as e:
-                  print(f'::error file={path}::{e}')
-                  errors += 1
-                  continue
-              if not isinstance(data.get('prompt'), str):
-                  print(f'::error file={path}::`prompt` is missing or not a string')
-                  errors += 1
-          print(f'{len(paths)} TOML command files parsed, {errors} error(s)')
-          sys.exit(1 if errors else 0)
-
-      - name: Test command validator
-        run: node --test scripts/validate-commands-test.js
-
       - name: Validate spec/plan/todo artifact paths
         run: node scripts/validate-artifact-paths.js
 
       - name: Test artifact-path validator
         run: node --test scripts/validate-artifact-paths-test.js
+
+      - name: Test workflow journal
+        run: node --test scripts/workflow-journal-test.js
 
   # Ubuntu coverage stays in the existing jobs above, preserving their check names.
   validate-platforms:
@@ -165,8 +140,8 @@ jobs:
           scripts/validate-reference-links-test.js
           scripts/sync-shared-references-test.js
           scripts/sync-codex-agents-test.js
-          scripts/validate-commands-test.js
           scripts/validate-artifact-paths-test.js
+          scripts/workflow-journal-test.js
           scripts/floor-guard-reference-test.js
           scripts/quality-gate-test.js
           scripts/staged-secret-scan-test.js
@@ -185,9 +160,6 @@ jobs:
 
       - name: Check Codex subagent TOML copies
         run: node scripts/sync-codex-agents.js --check
-
-      - name: Validate commands across all tool directories
-        run: node scripts/validate-commands.js
 
       - name: Validate spec/plan/todo artifact paths
         run: node scripts/validate-artifact-paths.js
@@ -226,7 +198,7 @@ jobs:
 
   validate:
     name: Validate plugin structure
-    needs: [validate-skills, validate-commands, validate-platforms]
+    needs: [validate-skills, validate-workflow, validate-platforms]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

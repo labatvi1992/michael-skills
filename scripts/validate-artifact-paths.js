@@ -2,22 +2,20 @@
 /**
  * validate-artifact-paths.js
  *
- * Guards the spec -> plan -> build pipeline against silent artifact-path drift.
+ * Guards the managed workflow against silent artifact-path drift.
  *
- * The `/spec` and `/plan` commands (producers) write their artifacts to a set
- * of paths that the `/build` command and the spec/plan skills (consumers) read
- * back. When a producer moves an artifact without updating the consumers — as
- * in PR #93, which pointed `/spec` and `/plan` at docs/features/[name]/ while
- * `/build` still required SPEC.md and tasks/plan.md — the pipeline breaks, and
- * nothing else in CI catches it (command parity only compares descriptions).
+ * The spec and planning skills write artifacts under changelogs/<run-id>/ that
+ * engineering-leader reads back. Keep their active paths consistent with the
+ * workflow documentation and enforce lowercase spec filenames.
  *
- * This validator enforces one canonical set of spec/plan/todo artifact paths
- * across every file in the pipeline. Changing the convention means updating
- * ARTIFACT_ALLOWLIST *and* every guarded file in the same change; CI fails
- * until they agree.
+ * This validator enforces one canonical set of spec/plan/todo/capability-map
+ * artifact paths across every file in the pipeline. Changing the convention
+ * means updating ARTIFACT_ALLOWLIST / CHANGELOG_ARTIFACT *and* every guarded
+ * file in the same change; CI fails until they agree.
  *
- * Scope is deliberately narrow: only spec/plan/todo artifacts, only the files
- * that define the pipeline. It is not a general markdown path linter.
+ * Scope is deliberately narrow: only spec/plan/todo/capability-map artifacts,
+ * only the files that define the pipeline. It is not a general markdown path
+ * linter.
  *
  * Exit codes: 0 = all clear, 1 = one or more drifted paths.
  */
@@ -29,47 +27,34 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-// The canonical spec/plan/todo artifact paths. These are the only artifact
-// file paths the pipeline files may reference. To change the convention, edit
-// this list and update every guarded file to match — CI enforces the pairing.
+// Alternate project-level spec location when explicitly configured by a project.
 const ARTIFACT_ALLOWLIST = new Set([
-  'SPEC.md',        // spec, project root (produced by /spec, read by /build)
-  'docs/SPEC.md',   // spec, alternate location accepted by /build
-  'tasks/plan.md',  // plan (produced by /plan, read by /build)
-  'tasks/todo.md',  // task list (produced by /plan)
+  'docs/spec.md',
 ]);
 
-// The files that make up the spec -> plan -> build pipeline. Absent files are
-// skipped, not failed: this validator checks path consistency, not presence.
-//
-// The command bodies exist once per host surface (validate-commands.js checks
-// that the two sets stay in step on descriptions, but their prompt bodies
-// are allowed to differ), so a producer or consumer can drift on one surface
-// while the Claude Code copy stays correct. Every surface is guarded here.
+// Canonical per-run artifact paths under changelogs/<yyyymmdd>-<task-name>/ (or
+// placeholder tokens in documentation and skills). Lowercase filenames only.
+const CHANGELOG_ARTIFACT = /^changelogs\/(?:[1-9]\d{3}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])-[a-z0-9]+(?:-[a-z0-9]+)*|<[a-z0-9-]+>(?:-<[a-z0-9-]+>)*)\/(?:spec|spec-(?:[a-z0-9]+(?:-[a-z0-9]+)*|<[a-z0-9-]+>)|capability-map|plan|todo)\.md$/;
+
+// Include the active workflow and its documentation. Historical files directly
+// under changelogs/ are outside this scan.
 const GUARDED_FILES = [
-  // Claude Code commands
-  '.claude/commands/spec.md',
-  '.claude/commands/plan.md',
-  '.claude/commands/build.md',
-  // Antigravity commands
-  'commands/spec.toml',
-  'commands/planning.toml',
-  'commands/build.toml',
-  // Skills the commands invoke
   'skills/engineering-spec-driven-development/SKILL.md',
   'skills/engineering-planning-and-task-breakdown/SKILL.md',
-  // Docs that tell users where the artifacts live
+  'agents/engineering-leader.md',
+  'CLAUDE.md',
   'docs/getting-started.md',
   'docs/adoption-guide.md',
+  'docs/codex-setup.md',
+  'docs/antigravity-setup.md',
 ];
 
-// Matches a path-like token ending in a spec/plan/todo artifact filename,
-// including an optional directory prefix with bracket placeholders like
-// docs/features/[feature-name]/spec.md. Case-insensitive so SPEC.md and a
-// drifted spec.md are both caught, then compared against the allowlist. The
-// lookbehind keeps the match from starting mid-word, so `test-plan.md` or
-// `release_todo.md` are not mistaken for a drifted `plan.md` / `todo.md`.
-const ARTIFACT_RE = /(?<![A-Za-z0-9._[\]-])(?:[A-Za-z0-9._[\]-]+\/)*(?:spec|plan|todo)\.md/gi;
+// Matches a path-like token ending in a spec/capability-map/plan/todo artifact
+// filename, including directory prefixes with placeholders like
+// changelogs/<yyyymmdd>-<task-name>/spec.md or docs/features/[feature-name]/spec.md.
+// Case-insensitive so SPEC.md and spec.md are both caught, then checked against
+// the lowercase canonical rules.
+const ARTIFACT_RE = /(?<![A-Za-z0-9._[\]-])(?:(?:[A-Za-z0-9._[\]-]+|<[a-z0-9-]+>(?:-<[a-z0-9-]+>)*)\/)*(?:spec(?:-(?:[A-Za-z0-9][A-Za-z0-9._-]*|<[a-z0-9-]+>))?|capability-map|plan|todo)\.md(?![A-Za-z0-9._/-])/gi;
 
 function findViolations(relPath) {
   const abs = path.join(ROOT, relPath);
@@ -81,7 +66,7 @@ function findViolations(relPath) {
     const matches = line.match(ARTIFACT_RE);
     if (!matches) return;
     for (const match of matches) {
-      if (!ARTIFACT_ALLOWLIST.has(match)) {
+      if (!ARTIFACT_ALLOWLIST.has(match) && !CHANGELOG_ARTIFACT.test(match)) {
         violations.push({ line: i + 1, match });
       }
     }
@@ -115,9 +100,9 @@ function main() {
   console.log(`\n${checked} files checked — ${errors} error(s) — ${status}`);
 
   if (errors > 0) {
-    console.log('\nThe spec -> plan -> build pipeline expects one set of artifact paths.');
-    console.log('Either use a path from ARTIFACT_ALLOWLIST, or change the convention');
-    console.log('across every guarded file and update the allowlist in the same change.');
+    console.log('\nThe workflow expects canonical lowercase artifact paths under changelogs/<yyyymmdd>-<task-name>/ (or docs/spec.md).');
+    console.log('Either use an approved path, or update the convention across every guarded file');
+    console.log('and update ARTIFACT_ALLOWLIST / CHANGELOG_ARTIFACT in the same change.');
     process.exit(1);
   }
 }

@@ -91,5 +91,5 @@ When analyzing test coverage:
 ## Composition
 
 - **Invoke directly when:** the user asks for test design, coverage analysis, or a Prove-It test for a specific bug.
-- **Invoke via:** `/ship` (parallel fan-out for coverage gap analysis alongside `engineering-code-reviewer` and `engineering-security-auditor`). `/test` runs the `engineering-test-driven-development` skill in the main session and does not spawn this persona.
-- **Do not invoke from another persona.** Recommendations to add tests belong in your report; the user or a slash command decides when to act on them. See [docs/agents.md](../docs/agents.md).
+- **Release readiness:** The primary session may request coverage analysis alongside the code and security reviews through `engineering-shipping-and-launch`.
+- Record test recommendations for the user or primary session to act on. See [docs/agents.md](../docs/agents.md).

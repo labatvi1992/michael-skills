@@ -17,6 +17,16 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 - Opening a beta or early access program
 - Any deployment that carries risk (all of them)
 
+## Release Readiness Decision
+
+The primary session owns the decision. Establish the exact reviewed commit and scope before running checks. If the working tree contains in-scope changes, include a fingerprint of the verified files, including relevant untracked files. Give each reviewer the same revision and scope.
+
+- For production-bound changes, ask `engineering-code-reviewer`, `engineering-security-auditor`, and `engineering-test-specialist` to review independently in parallel when specialist dispatch is available. Keep dispatch and synthesis in the primary session. For a low-risk change touching at most two files and under 50 changed lines, direct review is sufficient when auth, payments, data access, and environment/configuration are outside the diff.
+- Where dispatch is unavailable, apply the same review criteria in the primary session when equivalent evidence is obtainable. Record actual coverage and any mandatory perspective that could not be covered. Review applicable performance, accessibility, infrastructure, and documentation checks in the checklist below.
+- Issue **NO-GO** for any required check failure, unresolved release blocker, or missing mandatory coverage. Recheck changed files before issuing a new decision. Before **GO**, record the verified rollback steps, trigger, and recovery objective. A readiness decision reports the evidence for a revision. Deployment, publication, and merge follow their own authorization.
+
+Return the verdict, checked revision, verification and review coverage, blockers, recommendations, accepted risks with owners, and rollback plan. For a managed workflow, return this decision and evidence to the primary session for the run journal.
+
 ## The Pre-Launch Checklist
 
 ### Code Quality

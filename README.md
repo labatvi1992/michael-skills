@@ -10,33 +10,17 @@ Skills encode the workflows, quality gates, and best practices that senior engin
  │ Idea │ ───▶│ Spec │ ───▶│ Code │ ───▶│ Test │ ───▶│  QA  │ ───▶│  Go  │
  │Refine│      │  PRD │      │ Impl │      │Debug │      │ Gate │      │ Live │
  └──────┘      └──────┘      └──────┘      └──────┘      └──────┘      └──────┘
-  /spec         /plan         /build        /test         /review       /ship
 ```
 
 ---
 
-## Commands
+## Managed Workflow
 
-10 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+Ask the primary session to use `engineering-leader` to start or resume a change. It applies the relevant skills in Plan, Do, Check, and Act, pauses for the required approvals, and records progress in `changelogs/<run-id>/workflow.md`.
 
-| What you're doing | Command | Key principle |
-|-------------------|---------|---------------|
-| Define what to build | `/spec` | Spec before code |
-| Plan how to build it | `/plan` | Small, atomic tasks |
-| Build incrementally | `/build` | One slice at a time |
-| Prove it works | `/test` | Tests are proof |
-| Set the quality bar | `/constraints` | Decide it once, enforce it everywhere |
-| Review before merge | `/review` | Improve code health |
-| Audit web performance | `/webperf` | Measure before you optimize |
-| Audit accessibility | `/a11y` | Automation is a smoke test; manual verification completes the audit |
-| Simplify the code | `/code-simplify` | Clarity over cleverness |
-| Ship to production | `/ship` | Faster is safer |
+For a focused task, request a skill or specialist directly. For example, use `engineering-test-driven-development` to prove a bug fix or `engineering-accessibility-auditor` to review an interface. For release readiness, ask the primary session to apply `engineering-shipping-and-launch` to the checked change.
 
-In Claude Code these install as plugin commands. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/michael-skills:review`.
-
-Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task is still test-driven and committed individually, and it pauses on failures or risky steps.
-
-Skills also activate automatically based on what you're doing — designing an API triggers `engineering-api-and-interface-design`, building UI triggers `engineering-frontend-ui`, and so on.
+[Start and resume a run](docs/getting-started.md#managed-workflow) · [Migrate from the former wrappers](docs/getting-started.md#migrate-from-slash-command-wrappers)
 
 ---
 
@@ -77,7 +61,7 @@ claude --plugin-dir /path/to/michael-skills
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills and subagents. In affected Antigravity CLI releases, legacy command TOMLs are reported as converted but their wrapper commands are not discoverable; invoke the underlying namespaced skills directly. See [docs/antigravity-setup.md](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility).
+Install as a native plugin for skills and personas. See the [Antigravity setup guide](docs/antigravity-setup.md#managed-workflow) for managed runs and direct skills.
 
 **Install from the repo:**
 
@@ -97,7 +81,7 @@ agy plugin install ./michael-skills
 <details>
 <summary><b>OpenAI Codex (Codex CLI ≥ v0.142.0 / Codex App)</b></summary>
 
-Install as a Codex plugin via the repository marketplace (`.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`), and invoke skills directly with `$engineering-*` (Codex CLI deprecated custom prompts in favor of skills). See [docs/codex-setup.md](docs/codex-setup.md#lifecycle-workflows-and-skill-mapping) for the full command mapping and `.codex/agents/*.toml` subagent setup.
+Install as a Codex plugin via the repository marketplace (`.codex-plugin/plugin.json` and `.agents/plugins/marketplace.json`). See the [Codex setup guide](docs/codex-setup.md#lifecycle-workflows-and-skill-mapping) for direct skill invocation with `$engineering-*` and custom agent setup.
 
 **Install from GitHub:**
 
@@ -130,7 +114,7 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ## All 26 Skills
 
-The commands above are entry points. The pack includes 26 skills total — 25 lifecycle skills plus the `engineering-skill-discovery` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The pack includes 26 skills total — 25 lifecycle skills plus the `engineering-skill-discovery` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -197,17 +181,18 @@ The commands above are entry points. The pack includes 26 skills total — 25 li
 
 ## Agent Personas
 
-Pre-configured specialist personas for targeted reviews:
+Pre-configured personas for managed changes and targeted reviews.
 
 | Agent | Role | Perspective |
 |-------|------|-------------|
+| [engineering-leader](agents/engineering-leader.md) | Workflow Lead | Resumable Plan, Do, Check, and Act workflow |
 | [engineering-code-reviewer](agents/engineering-code-reviewer.md) | Senior Staff Engineer | Five-axis code review with "would a staff engineer approve this?" standard |
 | [engineering-test-specialist](agents/engineering-test-specialist.md) | QA Specialist | Test strategy, coverage analysis, and the Prove-It pattern |
 | [engineering-security-auditor](agents/engineering-security-auditor.md) | Security Engineer | Vulnerability detection, threat modeling, OWASP assessment |
-| [engineering-web-performance-auditor](agents/engineering-web-performance-auditor.md) | Web Performance Engineer | Core Web Vitals audit with Quick/Deep modes and a metric-honesty rule; run it via `/webperf` |
-| [engineering-accessibility-auditor](agents/engineering-accessibility-auditor.md) | Accessibility Engineer | WCAG 2.2 AA audit with a scorecard and findings ranked by real user impact; run it via `/a11y` |
+| [engineering-web-performance-auditor](agents/engineering-web-performance-auditor.md) | Web Performance Engineer | Core Web Vitals audit with Quick/Deep modes and a metric-honesty rule |
+| [engineering-accessibility-auditor](agents/engineering-accessibility-auditor.md) | Accessibility Engineer | WCAG 2.2 AA audit with a scorecard and findings ranked by real user impact |
 
-See [docs/agents.md](docs/agents.md) for the decision matrix, orchestration rules, and how personas compose with skills and slash commands.
+See [docs/agents.md](docs/agents.md) for the decision matrix, orchestration rules, and how the primary session uses skills and personas.
 
 ---
 
@@ -265,10 +250,10 @@ The portable core stays in shared directories. Host-specific paths are native di
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
 | Shared workflow core | `skills/` (26 skills) | Portable `SKILL.md` workflows used by Claude Code, Antigravity, and Codex |
-| Shared review material | `agents/` (5 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
-| Claude Code adapter | `.claude/commands/` (10 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
-| Antigravity CLI adapter | `commands/` (10 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
-| OpenAI Codex adapter | `.codex-plugin/`, `.agents/plugins/`, `.codex/agents/` (5 TOMLs) | Codex plugin/marketplace manifests and generated subagent profiles; see [docs/codex-setup.md](docs/codex-setup.md) |
+| Shared review and workflow material | `agents/`, `references/` | Specialist reviewers, the [managed workflow](docs/getting-started.md#managed-workflow), and pack-level checklists |
+| Claude Code adapter | `.claude-plugin/`, `hooks/` | Marketplace metadata and lifecycle hooks |
+| Antigravity CLI adapter | `plugin.json` | Root plugin manifest |
+| OpenAI Codex adapter | `.codex-plugin/`, `.agents/plugins/`, `.codex/agents/` | Codex plugin/marketplace manifests and generated subagent profiles; see [docs/codex-setup.md](docs/codex-setup.md) |
 | Contributor tooling | `scripts/`, `evals/` (26 case files), `.github/workflows/` | Validation, routing evals, and CI |
 | Documentation | `docs/` | Universal guidance and setup guides for Claude Code, Antigravity, and Codex |
 

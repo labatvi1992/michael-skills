@@ -6,7 +6,7 @@ The `michael-skills` package can be installed as a native plugin in the Antigrav
 
 ### Native Plugin Installation (Recommended)
 
-Antigravity CLI has a first-class [plugin system](https://www.agy.dev/docs/plugins/) that registers skills and agents. The repository also carries legacy command TOMLs, but affected `agy` releases do not expose their converted wrappers; see [Lifecycle Workflows and Command Compatibility](#lifecycle-workflows-and-command-compatibility).
+Antigravity CLI has a first-class [plugin system](https://www.agy.dev/docs/plugins/) that registers skills and agents.
 
 **Install from the remote repository:**
 
@@ -36,24 +36,9 @@ agy plugin list
 
 ---
 
-## Lifecycle Workflows and Command Compatibility
+## Lifecycle Workflows
 
-Use the native plugin skills directly while that importer limitation applies:
-
-| Intended wrapper | Direct Antigravity invocation | Notes |
-|------------------|-------------------------------|-------|
-| `/spec` | `/michael-skills:engineering-spec-driven-development` | Writes a structured spec before code |
-| `/constraints` | `/michael-skills:engineering-constraint-driven-development` | Defines and enforces the project's quality bar |
-| `/planning` | `/michael-skills:engineering-planning-and-task-breakdown` | Antigravity's built-in `/planning` command is a separate plan-mode control |
-| `/build` | `/michael-skills:engineering-incremental-implementation` | Also invoke `/michael-skills:engineering-test-driven-development`; wrapper-only `/build auto` orchestration is unavailable |
-| `/test` | `/michael-skills:engineering-test-driven-development` | Runs the red-green-refactor workflow |
-| `/review` | `/michael-skills:engineering-code-review-and-quality` | Runs the five-axis review workflow |
-| `/code-simplify` | `/michael-skills:engineering-code-simplification` | Simplifies without changing behavior |
-| `/ship` | `/michael-skills:engineering-shipping-and-launch` | The wrapper's automatic persona fan-out is unavailable; invoke specialist agents separately |
-| `/webperf` | Select `engineering-web-performance-auditor` from `/agents` | This workflow is a persona, not a skill |
-| `/a11y` | `/michael-skills:engineering-accessibility` | Audits an interface for WCAG 2.2 AA and remediates the violations found |
-
-Do not add YAML frontmatter to the TOML files as a workaround. Strict TOML parsers reject leading `---` frontmatter without changing Antigravity's conversion behavior.
+Start or resume a [managed run](#managed-workflow) for a change that spans multiple phases. For a single phase, invoke a namespaced skill such as `/michael-skills:engineering-spec-driven-development`, `/michael-skills:engineering-test-driven-development`, or `/michael-skills:engineering-shipping-and-launch`. Select the relevant persona for a focused review or audit. The built-in `/planning` control still selects the host's planning mode. [Wrapper migration guide](getting-started.md#migrate-from-slash-command-wrappers)
 
 ---
 
@@ -72,7 +57,7 @@ To validate that your local plugin is correctly structured and contains all skil
 agy plugin validate /path/to/michael-skills
 ```
 
-Then start a fresh session and type `/michael-skills:` to inspect the namespaced skill catalog. If the validator reports that commands were converted but `/build` returns `No matches`, use the direct invocations above; reinstalling or adding a TOML `name` field does not resolve the known importer limitation.
+Start a fresh session and type `/michael-skills:` to inspect the namespaced skill catalog. Run `agy agents` to check persona discovery.
 
 ---
 
@@ -89,10 +74,15 @@ For example, when you ask the agent to:
 ### 2. Specialized Agent Personas
 The plugin registers reusable subagent definitions from the `agents/` directory:
 - `engineering-code-reviewer.md`
+- `engineering-leader.md`
 - `engineering-security-auditor.md`
 - `engineering-test-specialist.md`
 
 You can invoke these personas directly within your session or when delegating tasks using subagents.
+
+### Managed Workflow
+
+Check `agy agents` for `engineering-leader` after installing the pack. Ask the primary session to start or resume the workflow with that persona. Both managed runs and direct skill calls store run artifacts together under `changelogs/<yyyymmdd>-<task-name>/` (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`, and `changelogs/<yyyymmdd>-<task-name>/workflow.md`). Provide the absolute path to `scripts/workflow-journal.js` from your pack checkout if the installed persona cannot locate the helper. If persona dispatch is unavailable, give the primary session `agents/engineering-leader.md` and ask it to apply the workflow directly. [Start and resume examples](getting-started.md#managed-workflow)
 
 ---
 

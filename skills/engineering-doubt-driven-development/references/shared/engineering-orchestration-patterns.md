@@ -1,8 +1,8 @@
 # Orchestration Patterns
 
-Reference catalog of agent orchestration patterns this repo endorses, plus anti-patterns to avoid. Read this before adding a new slash command that coordinates multiple personas, or before introducing a new persona that "wraps" existing ones.
+This catalog describes the supported ways to apply skills and coordinate personas from the primary session.
 
-The governing rule: **the user (or a slash command) is the orchestrator. Personas do not invoke other personas.** Skills are mandatory hops inside a persona's workflow.
+**The user or primary session owns orchestration. Personas do not invoke other personas.** Each persona applies the relevant skills within its own context.
 
 ---
 
@@ -27,21 +27,9 @@ user → engineering-code-reviewer → report → user
 
 ---
 
-### 2. Single-persona slash command
+### 2. Direct skill in the primary session
 
-A slash command that wraps one persona with the project's skills. Saves the user from re-explaining the workflow every time.
-
-```
-/review → engineering-code-reviewer (with engineering-code-review-and-quality skill) → report
-```
-
-**Use when:** the same single-persona invocation happens repeatedly with the same setup.
-
-**Examples in this repo:** `/review`, `/test`, `/code-simplify`.
-
-**Cost:** same as direct invocation. The slash command is just a saved prompt.
-
-**Anti-signal:** if the slash command's body is mostly "decide which persona to call," delete it and let the user call the persona directly.
+Use a skill when a single workflow benefits from the conversation's existing context. For example, apply `engineering-code-review-and-quality` to the current diff or `engineering-test-driven-development` to reproduce a bug. Request a specialist persona directly when the task needs that perspective in a separate context.
 
 ---
 
@@ -51,7 +39,7 @@ Multiple personas operate on the same input concurrently, each producing an inde
 
 ```
                     ┌─→ engineering-code-reviewer    ─┐
-/ship → fan out  ───┼─→ engineering-security-auditor ─┤→ merge → go/no-go + rollback
+Release check →  ───┼─→ engineering-security-auditor ─┤→ merge → go/no-go + rollback
                     └─→ engineering-test-specialist  ─┘
 ```
 
@@ -61,7 +49,7 @@ Multiple personas operate on the same input concurrently, each producing an inde
 - The merge step is small enough to stay in the main context
 - Wall-clock latency matters
 
-**Examples in this repo:** `/ship`.
+**Example:** The primary session applies `engineering-shipping-and-launch` and synthesizes independent specialist reports.
 
 **Cost:** N parallel sub-agent contexts + one merge turn. Higher than direct invocation, but faster wall-clock and produces better reports because each sub-agent stays focused on its single perspective.
 
@@ -71,25 +59,23 @@ Multiple personas operate on the same input concurrently, each producing an inde
 - [ ] Will the merge step fit in the main agent's remaining context?
 - [ ] Is the user's wait time long enough that parallelism is actually noticeable?
 
-If any answer is "no," fall back to direct invocation or a single-persona command.
+If any answer is "no," fall back to direct invocation or a skill in the primary session.
 
 ---
 
-### 4. Sequential pipeline as user-driven slash commands
+### 4. Sequential skill invocation
 
-The user runs slash commands in a defined order, carrying context (or commit history) between them. There is no orchestrator agent — the user IS the orchestrator.
+The user requests lifecycle steps in order, carrying context or commit history between them.
 
 ```
-user runs:  /spec  →  /plan  →  /build  →  /test  →  /review  →  /ship
+user requests:  Spec  →  Plan  →  Implement  →  Verify  →  Review  →  Release readiness
 ```
 
 **Use when:** the workflow has dependencies (each step needs the previous step's output) and human judgment between steps adds value.
 
 **Examples in this repo:** the entire DEFINE → PLAN → BUILD → VERIFY → REVIEW → SHIP lifecycle.
 
-**Cost:** one sub-agent context per step. Free for the orchestration layer because there is no orchestrator agent.
-
-**Why not automate it:** an LLM "lifecycle orchestrator" would (a) lose nuance between steps because it has to summarize for hand-off, (b) skip the human checkpoints that catch wrong-direction work early, and (c) double the token cost via paraphrasing turns.
+**Cost:** the user advances each stage. The managed sequence in Pattern 6 can advance through the same skills and persist evidence for resume. Both approaches retain the applicable human checkpoints.
 
 ---
 
@@ -114,6 +100,12 @@ main agent → research sub-agent (reads 50 files) → digest → main agent con
 
 ---
 
+### 6. Managed workflow with an approval journal
+
+The user or primary session invokes `engineering-leader` to manage one change. The persona applies the existing lifecycle skills and records artifact revisions, approvals, test evidence, and a follow-up in `changelogs/<run-id>/workflow.md`. On a checkpoint it returns the pending decision and run ID. The primary session relays the user decision and applies `engineering-shipping-and-launch` when release readiness is in scope. `engineering-leader` resumes from the journal in its own context.
+
+See `agents/engineering-leader.md` and `evals/workflow/README.md` in the pack.
+
 ## Claude Code compatibility
 
 This catalog is harness-agnostic, but most readers will run it on Claude Code. Here's how each pattern maps onto Claude Code's primitives — and where the platform enforces our rules for us.
@@ -134,7 +126,7 @@ Claude Code has two parallelism primitives. Pattern 3 (parallel fan-out with mer
 | Status | Stable | Experimental — requires `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
 | Cost | Lower | Higher — each teammate is a separate Claude instance |
 
-**The personas in this repo work in both modes.** When spawned as subagents (e.g. by `/ship`), they report findings to the main session. When spawned as teammates (`Spawn a teammate using the engineering-security-auditor agent type…`), they can challenge each other's findings directly. The persona definition is the same; only the spawning context changes.
+**The personas in this repo work in both modes.** When spawned as subagents during a release review, they report findings to the main session. When spawned as teammates (`Spawn a teammate using the engineering-security-auditor agent type…`), they can challenge each other's findings directly. The persona definition is the same; only the spawning context changes.
 
 One subtlety: the `skills` and `mcpServers` frontmatter fields in a persona are honored when it runs as a subagent but **ignored when it runs as a teammate** — teammates load skills and MCP servers from your project and user settings, the same as a regular session. If a persona depends on a specific skill or MCP server being loaded, configure it at the session level so it's available in both modes.
 
@@ -167,13 +159,13 @@ The fields that DO work in plugin agents are: `name`, `description`, `tools`, `d
 
 ### Spawning multiple subagents in parallel
 
-In Claude Code, parallel fan-out (Pattern 3) requires issuing **multiple Agent tool calls in a single assistant turn**. Sequential turns serialize execution. `/ship` calls this out explicitly. Any new orchestrator command should do the same.
+In Claude Code, parallel fan-out (Pattern 3) requires issuing **multiple Agent tool calls in a single assistant turn**. Sequential turns serialize execution. Issue concurrent tool calls from the primary session.
 
 ---
 
 ## Worked example: Agent Teams for competing-hypothesis debugging
 
-This example shows when to reach for **Agent Teams** instead of `/ship`'s subagent fan-out. The two patterns look similar from a distance — both spawn the same three personas — but the value comes from a different place.
+Use Agent Teams when the investigators need to challenge one another's findings during the investigation.
 
 ### The scenario
 
@@ -186,19 +178,19 @@ Plausible root causes (mutually exclusive, all fit the symptoms):
 3. A missing index on a query that scales with cart size
 4. A flaky third-party API where the SDK retries silently before timing out
 
-A single agent will pick the first plausible theory and stop investigating. A `/ship`-style subagent fan-out would have each persona report independently — but their reports never meet, so nothing rules out the wrong theories.
+A single agent will pick the first plausible theory and stop investigating. A release-readiness fan-out gives each persona an independent report — but their reports never meet, so nothing rules out the wrong theories.
 
 This is exactly the case the Agent Teams docs describe: *"With multiple independent investigators actively trying to disprove each other, the theory that survives is much more likely to be the actual root cause."*
 
-### Why this is *not* a `/ship` job
+### Choosing release review or Agent Teams
 
-| | `/ship` (subagents) | Agent Teams |
+| | Release review (subagents) | Agent Teams |
 |--|--------------------|-------------|
 | Sub-agents see | The same diff, different lenses | A shared task list, each other's messages |
 | Output | Three independent reports → one merge | Adversarial debate → consensus root cause |
 | Right when | You want a verdict on a known artifact | You want to *find* the artifact among hypotheses |
 
-`/ship` is a verdict; Agent Teams is an investigation.
+Use release review for a verdict and Agent Teams for competing-hypothesis investigation.
 
 ### Setup (one-time, per-environment)
 
@@ -262,17 +254,17 @@ Always cleanup through the lead, not a teammate (per the docs: teammates lack fu
 
 ### Cost expectation
 
-Three Sonnet teammates running for ~10–15 minutes of investigation costs noticeably more than the same three personas spawned as subagents by `/ship`. The justification is *quality of conclusion* — for production debugging where the wrong fix is expensive, the extra tokens are a bargain. For a routine PR review, stick with `/ship`.
+Three Sonnet teammates running for ~10–15 minutes of investigation costs noticeably more than the same three personas spawned as subagents during release review. The justification is *quality of conclusion* — for production debugging where the wrong fix is expensive, the extra tokens are a bargain. For independent review perspectives, use the primary-session fan-out.
 
 ### Anti-pattern in this scenario
 
-Do **not** rebuild this as a `/debug` slash command that fans out subagents. Subagents can't message each other — you'd lose the adversarial debate that makes the pattern work. If a workflow keeps coming up, document the trigger prompt above as a snippet rather than wrapping it in a slash command that misuses subagents.
+Use a documented Team prompt for recurring competing-hypothesis investigations. Agents need to exchange findings directly for this pattern.
 
 ### When *not* to use Agent Teams
 
-- Production-bound verdict on a known diff → use `/ship` (subagents).
+- Production-bound verdict on a known diff → apply the shipping skill in the primary session.
 - One specialist perspective on one artifact → direct persona invocation.
-- Sequential lifecycle (spec → plan → build) → user-driven slash commands (Pattern 4).
+- Sequential lifecycle (spec → plan → build) → direct skills or the managed workflow (Patterns 4 and 6).
 - Read-heavy research with a small digest → built-in `Explore` subagent.
 
 Reach for Agent Teams only when teammates **need** to challenge each other to produce the right answer.
@@ -286,16 +278,16 @@ Reach for Agent Teams only when teammates **need** to challenge each other to pr
 A persona whose job is to decide which other persona to call.
 
 ```
-/work → router-persona → "this needs a review" → engineering-code-reviewer → router (paraphrases) → user
+Work request → router-persona → "this needs a review" → engineering-code-reviewer → router (paraphrases) → user
 ```
 
 **Why it fails:**
 - Pure routing layer with no domain value
 - Adds two paraphrasing hops → information loss + roughly 2× token cost
-- The user already knew they wanted a review; they could have called `/review` directly
-- Replicates the work that slash commands and intent mapping in `AGENTS.md` already do
+- A direct reviewer can answer the request
+- Duplicates the primary session's intent mapping
 
-**What to do instead:** add or refine slash commands. Document intent → command mapping in `AGENTS.md`.
+**What to do instead:** invoke the skill or persona from the primary session. Document durable intent-to-skill rules in `AGENTS.md`.
 
 ---
 
@@ -309,13 +301,13 @@ An `engineering-code-reviewer` that internally invokes `engineering-security-aud
 - Failure modes multiply (which persona's output format wins? whose rules apply?)
 - Hides cost from the user
 
-**What to do instead:** have the calling persona *recommend* a follow-up audit in its report. The user or a slash command runs the second pass.
+**What to do instead:** have the calling persona *recommend* a follow-up audit in its report. The user or primary session runs the second pass.
 
 ---
 
 ### C. Sequential orchestrator that paraphrases
 
-An agent that calls `/spec`, then `/plan`, then `/build`, etc. on the user's behalf.
+An agent that delegates each dependent phase to another persona and paraphrases the output.
 
 **Why it fails:**
 - Loses the human checkpoints that catch wrong-direction work
@@ -323,20 +315,20 @@ An agent that calls `/spec`, then `/plan`, then `/build`, etc. on the user's beh
 - Doubles token cost: orchestrator turn + sub-agent turn for every step
 - Removes user agency at exactly the points where judgment matters most
 
-**What to do instead:** keep the user as the orchestrator. Document the recommended sequence in `README.md` and let users invoke it.
+**What to do instead:** use the managed workflow to apply skills in one context and pause for human decisions.
 
 ---
 
 ### D. Deep persona trees
 
-`/ship` calls a `pre-ship-coordinator` that calls a `quality-coordinator` that calls `engineering-code-reviewer`.
+A release review calls a `pre-ship-coordinator` that calls a `quality-coordinator` that calls `engineering-code-reviewer`.
 
 **Why it fails:**
 - Each layer adds latency and tokens with no decision value
 - Debugging becomes a multi-level investigation
 - The leaf personas lose context to multiple summarization steps
 
-**What to do instead:** keep the orchestration depth at most 1 (slash command → personas). The merge happens in the main agent.
+**What to do instead:** keep the orchestration depth at most 1 (primary session → personas). The merge happens in the main agent.
 
 ---
 
@@ -350,10 +342,10 @@ Is the work one perspective on one artifact?
 └── No  → Will the same composition repeat?
          ├── No  → Direct invocation, ad hoc. Stop.
          └── Yes → Are sub-tasks independent?
-                  ├── No  → Sequential slash commands run by user (Pattern 4).
+                  ├── No  → Direct skills in sequence or managed workflow (Patterns 4 and 6).
                   └── Yes → Parallel fan-out with merge (Pattern 3).
                            Validate against the checklist above.
-                           If any check fails → fall back to single-persona command (Pattern 2).
+                           If any check fails → fall back to a skill in the primary session (Pattern 2).
 ```
 
 ---

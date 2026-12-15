@@ -8,10 +8,8 @@ This is the michael-skills project — a collection of production-grade engineer
 
 ```
 skills/           → Core skills (SKILL.md per directory)
-agents/           → Reusable agent personas (engineering-code-reviewer, engineering-test-specialist, engineering-security-auditor, engineering-web-performance-auditor, engineering-accessibility-auditor)
+agents/           → Managed workflow and specialist personas
 hooks/            → Session lifecycle hooks (Claude Code)
-.claude/commands/ → Claude Code slash commands (/spec, /plan, /build, /test, /review, /code-simplify, /ship; plus /webperf and /a11y)
-commands/         → Antigravity command definitions (TOML)
 .codex-plugin/    → Codex plugin manifest
 .agents/plugins/  → Codex marketplace catalog
 .codex/agents/    → Generated Codex subagent TOMLs (synced from agents/*.md)
@@ -42,12 +40,15 @@ docs/             → Setup guides for Claude Code, Antigravity, and Codex
 
 Before adding a new skill or significantly reworking an existing one, run the pre-flight checks in [CONTRIBUTING.md](CONTRIBUTING.md#before-proposing-a-new-skill): search the catalog, check open PRs, confirm the idea fits [docs/skill-anatomy.md](docs/skill-anatomy.md), and justify the gap. Prefer extending an existing skill over adding a near-duplicate. CONTRIBUTING.md is the single source of truth for this workflow; do not restate its checklist here or elsewhere, link to it.
 
-## Commands
+## Workflow
 
-- `npm test` — Not applicable (this is a documentation project)
-- Validate: Check that all SKILL.md files have valid YAML frontmatter with name and description
-- Codex subagents: `node scripts/sync-codex-agents.js --check` — verify `.codex/agents/*.toml` matches `agents/*.md`
-- Evals: `node scripts/run-evals.js` — trigger/routing evals for every skill (CI); `--behavioral <skill>` for graded runs
+Invoke `engineering-leader` explicitly for a managed start or resume. Use the matching skill for a focused request. The primary session handles release readiness with `engineering-shipping-and-launch` and invokes specialist personas when applicable.
+
+The canonical active and historical artifact paths live together under `changelogs/<yyyymmdd>-<task-name>/` (`changelogs/<yyyymmdd>-<task-name>/spec.md`, `changelogs/<yyyymmdd>-<task-name>/plan.md`, `changelogs/<yyyymmdd>-<task-name>/todo.md`, and `changelogs/<yyyymmdd>-<task-name>/workflow.md`). For Phase 0 module decomposition, keep `changelogs/<yyyymmdd>-<task-name>/capability-map.md` and `changelogs/<yyyymmdd>-<task-name>/spec-<module>.md` in the same run directory; a project may explicitly configure `docs/spec.md`, an external spec tool, or an external tracker instead of `changelogs/<yyyymmdd>-<task-name>/todo.md`. [Managed workflow](docs/getting-started.md#managed-workflow) · [Artifact handoff](docs/getting-started.md#working-across-sessions)
+
+## Repository Verification
+
+The [workflow evaluation](evals/workflow/README.md) lists the CI commands and lifecycle scenarios. Run `node --test scripts/*-test.js scripts/lib/*-test.js` for the Node regression suite.
 
 ## Pull Requests
 

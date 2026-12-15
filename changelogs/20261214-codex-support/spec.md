@@ -1,5 +1,7 @@
 # Spec: OpenAI Codex Support — V1
 
+> Archived from `65ec4da:SPEC.md`. Links and source paths use archive locations where applicable.
+
 ## Objective
 
 Extend `michael-skills` (`labatvi1992/michael-skills`) to officially support **OpenAI Codex** (Codex CLI and Codex App) as a third first-class platform alongside **Claude Code** and **Antigravity**.
